@@ -6,7 +6,7 @@
     <description>大阪産業大学 文化会 電子計算研究部の公式サイト。部員が制作した作品を紹介しています。</description>
     <language>ja</language>
     <atom:link href="https://osu-denken.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 26 Nov 2026 09:28:34 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 17:31:26 GMT</lastBuildDate>
     <item>
       <title>「カメラでドライブ！」</title>
       <link>https://osu-denken.github.io/works/</link>
@@ -84,6 +84,12 @@
       <link>https://osu-denken.github.io/works/</link>
       <guid isPermaLink="false">osu-denken-work-13</guid>
       <description><![CDATA[でんけんのことを知ってもおうと製作されたゲームです]]></description>
+    </item>
+    <item>
+      <title>バーチャル電研部室</title>
+      <link>https://osu-denken.github.io/works/</link>
+      <guid isPermaLink="false">osu-denken-work-14</guid>
+      <description><![CDATA[部室をバーチャルな空間で再現したAI-Slop品]]></description>
     </item>
   </channel>
 </rss>
