@@ -394,5 +394,31 @@
     "category": "ゲーム",
     "description": "2017年あたりの電研部員がWOLF RPGエディタで作成したゲームです。",
     "overview": "でんけんのことを知ってもおうと製作されたゲームです"
+  },
+  {
+    "id": 14,
+    "title": "バーチャル電研部室",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-19",
+    "images": [
+      "https://raw.githubusercontent.com/osu-denken/clubroom-walkthrough/refs/heads/main/docs/746120610-caf6acbf-a558-4d6f-a8c4-884f2e66dbca.png",
+      "https://raw.githubusercontent.com/osu-denken/clubroom-walkthrough/refs/heads/main/docs/727653609-207f67c8-cbbf-469b-9b8b-87b6517b2450.png"
+    ],
+    "links": [
+      {
+        "label": "プレイ",
+        "url": "https://osu-denken.net/clubroom-walkthrough/",
+        "icon": "fa-solid fa-play"
+      },
+      {
+        "label": "ソースコード",
+        "url": "https://github.com/osu-denken/clubroom-walkthrough",
+        "icon": "fa-brands fa-github"
+      }
+    ],
+    "tags": [],
+    "category": "Webアプリ",
+    "overview": "部室をバーチャルな空間で再現したAI-Slop品",
+    "description": "好きなアバタを用いて部室を移動したり、マルチでの画面共有、ブラウジングやパソコン組立てなどできる"
   }
 ]
