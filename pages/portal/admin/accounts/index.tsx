@@ -21,7 +21,6 @@ const ASSIGNABLE = new Set<number>([
   Permission.PageEdit,
   Permission.SwitchBotControl,
   Permission.PrivatePostView,
-  Permission.PrivatePostEdit,
   Permission.ImageUpload,
   Permission.ImageDelete,
 ]);
