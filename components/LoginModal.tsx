@@ -140,10 +140,12 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin, onLog
         <>
           <h2>ログイン</h2>
           <form method="POST">
-            <h3>学籍番号</h3>
+            <h3>学籍番号 / メールアドレス</h3>
             <input
               type="text"
               name="username"
+              autoComplete="username"
+              placeholder="例: 25H033 または name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             /><br />
@@ -172,7 +174,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin, onLog
           )}
 
           <p>
-            ログインは大産大の電研部員のみが可能となっております。
+            部員は学籍番号、招待された方は登録したメールアドレスでログインしてください。
             {/* 入部希望の方は<Link href="/register/">入部申請</Link>からお願いします。 */}
           </p>
         </>
