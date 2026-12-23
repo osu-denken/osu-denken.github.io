@@ -84,15 +84,15 @@ const RegisterByCodePage : NextPage = () => {
             <main className={styles.main}>
                 <h1>新規ユーザー登録</h1>
                 <p className={styles.description}>
-                    大産大 電研部員のみが利用できるユーザーを作成します。<br />
-                    なお、部員ではない場合は却下されます。
+                    招待された方のアカウントを作成します。<br />
+                    部員名簿への登録は必要ありません。
                     <br />
                     <br />
-                    学籍番号は先頭にsを付けてください。
+                    招待時に指定されたメールアドレスを入力してください。
                 </p>
                 <form onSubmit={handleSubmit}>
                     <label>
-                        学籍番号もしくはメールアドレス (osaka-sandai.ac.jpのみ)
+                        招待されたメールアドレス
                         <input type="text" name="email" />
                     </label>
                     <label>
