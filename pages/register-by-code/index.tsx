@@ -33,7 +33,7 @@ const RegisterByCodePage : NextPage = () => {
             }
 
             if (data.success) {
-                alert("ユーザー登録が完了しました。ログインページに移動します。");
+                alert(data.verificationRequired ? "登録しました。確認メールを開いてメールアドレスを確認してからログインしてください。" : "ユーザー登録が完了しました。ログインページに移動します。");
                 window.location.href = "/?i=portal/#login";
             } else {
                 console.error("Registration failed:", data);
