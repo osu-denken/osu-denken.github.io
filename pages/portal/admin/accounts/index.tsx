@@ -147,7 +147,7 @@ const AccountManagementPage: NextPage = () => {
           <form onSubmit={createInvite}>
             <div className={portalStyles.field}>
               <label htmlFor="account-name">氏名・表示名</label>
-              <input id="account-name" className={portalStyles.portal} value={name}
+              <input id="account-name" type="text" className={portalStyles.portal} value={name}
                 onChange={event => setName(event.target.value)} required />
             </div>
             <div className={portalStyles.field}>
