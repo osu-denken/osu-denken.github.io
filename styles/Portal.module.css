@@ -205,9 +205,39 @@ input[type="password"].portal,
 input[type="tel"].portal,
 input[type="date"].portal,
 input[type="url"].portal {
+  appearance: none;
+  box-sizing: border-box;
   margin: 0;
   width: min(16rem, 100%) !important;
+  min-height: 2.4rem;
   padding: 0.5rem !important;
+  background: #222;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  color-scheme: dark;
+}
+
+input.portal::placeholder {
+  color: #ffffff70;
+}
+
+input.portal:focus {
+  outline: none;
+  border-color: #23df1e;
+  box-shadow: 0 0 0 2px #23df1e30;
+}
+
+input.portal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.inputGroup input[type="checkbox"] {
+  accent-color: #23df1e;
 }
 
 select.portal {
@@ -241,15 +271,20 @@ select.portal:disabled {
 
 button.portal,
 a.portal {
+  appearance: none;
+  box-sizing: border-box;
   margin: 0;
+  min-height: 2.25rem;
+  padding: 0.4rem 1rem;
   background-color: #666;
   color: #fff;
   border: 1px solid #666;
   border-radius: 4px;
+  font-family: inherit;
   font-size: 15px;
+  line-height: 1.4;
   cursor: pointer;
-  transition: background-color 0.3s ease;
-  padding: 0.3rem 1rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 a.portal {
