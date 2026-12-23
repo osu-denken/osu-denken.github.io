@@ -39,11 +39,8 @@ const OAuthAppsPage: NextPage = () => {
     <div className={styles.container}>
       <main className={`${styles.main} ${pageStyles.main}`}>
         <Link href="/portal/?tab=integrations" className={pageStyles.backLink}>← ポータルの連携設定へ戻る</Link>
-        <header className={pageStyles.header}>
-          <p className={pageStyles.eyebrow}>PORTAL / ADMINISTRATION</p>
-          <h1>OAuthアプリ管理</h1>
-          <p>電研 web-api を利用する外部アプリケーションを登録・管理します。</p>
-        </header>
+        <h1>OAuthアプリ管理</h1>
+        <p className={styles.description}>電研 web-api を利用する外部アプリケーションを登録・管理します。</p>
 
         {message && <p className={pageStyles.notice} role="alert">{message}</p>}
         {permissions === null && !message ? (
