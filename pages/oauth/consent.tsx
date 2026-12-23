@@ -3,7 +3,7 @@ import Head from "next/head";
 import { useCallback, useEffect, useState } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
-import { apiJson } from "@lib/api";
+import { apiFetch, readIdToken, redirectToLogin } from "@lib/api";
 
 interface ConsentDetails {
   application: { name: string; description: string };
@@ -26,18 +26,32 @@ const KansukeConsentPage: NextPage = () => {
       return;
     }
 
-    apiJson<any>(`/oauth/kansuke/consent/details?request_id=${encodeURIComponent(id)}`, {
-      method: "GET",
-      auth: false,
-    }).then(data => {
-      if (!data?.success || !data.application || !data.user) {
-        setError(data?.message ?? "連携リクエストが無効か、有効期限が切れています。");
-        return;
+    const returnTo = `oauth/consent/?request_id=${encodeURIComponent(id)}`;
+    if (!readIdToken()) {
+      redirectToLogin(returnTo);
+      return;
+    }
+
+    void (async () => {
+      try {
+        const response = await apiFetch(
+          `/oauth/kansuke/consent/details?request_id=${encodeURIComponent(id)}`,
+          { method: "GET" },
+        );
+        if (response.status === 401) {
+          redirectToLogin(returnTo);
+          return;
+        }
+        const data = await response.json();
+        if (!response.ok || !data?.success || !data.application || !data.user) {
+          setError(data?.message ?? "連携リクエストが無効か、有効期限が切れています。");
+          return;
+        }
+        setDetails(data as ConsentDetails);
+      } catch {
+        setError("連携情報を取得できませんでした。時間をおいて再度お試しください。");
       }
-      setDetails(data as ConsentDetails);
-    }).catch(() => {
-      setError("連携情報を取得できませんでした。時間をおいて再度お試しください。");
-    });
+    })();
   }, []);
 
   const decide = useCallback(async (approved: boolean) => {
@@ -45,12 +59,16 @@ const KansukeConsentPage: NextPage = () => {
     setBusy(true);
     setError("");
     try {
-      const data = await apiJson<any>("/oauth/kansuke/consent/decision", {
+      const response = await apiFetch("/oauth/kansuke/consent/decision", {
         method: "POST",
-        auth: false,
         body: JSON.stringify({ request_id: requestId, approved }),
       });
-      if (!data?.success || !data.redirectUrl) {
+      if (response.status === 401) {
+        redirectToLogin(`oauth/consent/?request_id=${encodeURIComponent(requestId)}`);
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok || !data?.success || !data.redirectUrl) {
         throw new Error(data?.message ?? "連携処理に失敗しました。");
       }
       window.location.replace(data.redirectUrl);
@@ -86,6 +104,9 @@ const KansukeConsentPage: NextPage = () => {
               <>
                 <p>
                   <strong>{details.application.name}</strong> がweb-apiを利用しようとしています。
+                </p>
+                <p className={styles.description}>
+                  この操作にはweb-apiへのログインが必要です。表示されているアカウントが、Kansukeで利用している本人のアカウントであることを確認してください。
                 </p>
                 {details.application.description && (
                   <p className={styles.description}>{details.application.description}</p>
