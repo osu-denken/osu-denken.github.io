@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { NextPage } from "next";
 import styles from "@styles/Page.module.css";
 import { apiFetch, readIdToken } from "@lib/api";
@@ -22,12 +22,12 @@ const OAuthAuthorizePage: NextPage = () => {
   const [busy, setBusy] = useState(false);
   const [params, setParams] = useState<Record<string, string> | null>(null);
 
-  const returnToLogin = () => {
+  const returnToLogin = useCallback(() => {
     const returnPath = "oauth/authorize/" + window.location.search;
     window.location.href = "/?i=" + encodeURIComponent(returnPath) + "#login";
-  };
+  }, []);
 
-  const send = async (decision?: "approve" | "deny") => {
+  const send = useCallback(async (decision?: "approve" | "deny") => {
     if (!params) return;
     setBusy(true);
     setError("");
@@ -62,7 +62,7 @@ const OAuthAuthorizePage: NextPage = () => {
     } finally {
       setBusy(false);
     }
-  };
+  }, [params, returnToLogin]);
 
   useEffect(() => {
     if (!readIdToken()) {
@@ -79,11 +79,11 @@ const OAuthAuthorizePage: NextPage = () => {
       return;
     }
     setParams(values);
-  }, []);
+  }, [returnToLogin]);
 
   useEffect(() => {
     if (params) void send();
-  }, [params]);
+  }, [params, send]);
 
   return (
     <main className={styles.container}>
