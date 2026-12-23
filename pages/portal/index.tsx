@@ -116,7 +116,7 @@ const PortalPage : NextPage = () => {
               recoveryCodesLeft={portalData?.recoveryCodesLeft ?? 0} />
           )}
           {activeTab === "integrations" && (
-            <IntegrationsTab setMsg={setMsg} hasGitHubToken={Boolean(portalData?.hasGitHubToken)} />
+            <IntegrationsTab setMsg={setMsg} hasGitHubToken={Boolean(portalData?.hasGitHubToken)} canManageOAuthApps={hasPermission(permissions, Permission.MemberManage)} />
           )}
           {activeTab === "content" && <ContentTab permissions={permissions} setMsg={setMsg} />}
           {activeTab === "logs" && canOpen("logs") && <LogTab setMsg={setMsg} />}
