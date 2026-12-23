@@ -99,16 +99,23 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
     },
     {
       label: "構成員名簿",
-      description: "部員の一覧を閲覧します。",
+      description: "構成員名簿を閲覧します。",
       icon: "fa6-solid:address-book",
       href: "/portal/members/",
-      permission: Permission.MemberManage,
+      permission: Permission.MemberView,
     },
     {
       label: "部員管理",
       description: "承認、役職、権限などを管理します。",
       icon: "fa6-solid:users-gear",
       href: "/portal/admin/members/",
+      permission: Permission.MemberManage,
+    },
+    {
+      label: "アカウント管理",
+      description: "部員名簿に属さない利用者の招待・権限を管理します。",
+      icon: "fa6-solid:user-shield",
+      href: "/portal/admin/accounts/",
       permission: Permission.MemberManage,
     },
     {
