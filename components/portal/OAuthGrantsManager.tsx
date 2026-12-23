@@ -74,7 +74,7 @@ export const OAuthGrantsManager = ({ setMsg }: { setMsg: (message: string) => vo
       </div>
       {loading ? <p className={styles.description}>読み込み中…</p> : visible.length === 0 ? (
         <p className={styles.description}>該当するOAuth連携はありません。</p>
-      ) : visible.map((grant, index) => (
+      ) : visible.map(grant => (
         <article key={grant.clientId + grant.firebaseUid} style={{ border: "1px solid var(--border-color, #8886)", borderRadius: "10px", padding: "1rem", marginBottom: "0.8rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
             <strong>{grant.appName}</strong>
