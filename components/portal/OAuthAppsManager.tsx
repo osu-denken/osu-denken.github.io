@@ -45,13 +45,13 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
-    const uris = serverOnly ? [] : redirectUris.split("\n").map(uri => uri.trim()).filter(Boolean);
+    const uris = redirectUris.split("\n").map(uri => uri.trim()).filter(Boolean);
     if (!name.trim()) {
       setMsg("アプリ名を入力してください。");
       return;
     }
-    if (!serverOnly && uris.length === 0) {
-      setMsg("通常のOAuthアプリにはリダイレクトURIが必要です。");
+    if (uris.length === 0) {
+      setMsg("OAuthアプリにはリダイレクトURIが必要です。");
       return;
     }
     setSaving(true);
@@ -121,9 +121,9 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
         </label>
         <label style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <input type="checkbox" checked={serverOnly} onChange={e => setServerOnly(e.target.checked)} />
-          サーバー専用アプリ（リダイレクトURIなし・Client Secretをサーバーで保管）
+          サーバー専用アプリ（Client Secretをサーバーで保管）
         </label>
-        {!serverOnly && (
+        {(
           <label>
             リダイレクトURI（1行に1つ、HTTPS必須）
             <textarea className={portalStyles.portal} value={redirectUris} onChange={e => setRedirectUris(e.target.value)} rows={4}
@@ -160,7 +160,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
           </div>
           {app.description && <p className={styles.description}>{app.description}</p>}
           <p className={styles.description}>Client ID: <code>{app.clientId}</code></p>
-          {!app.serverOnly && <ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>}
+          <ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
           {app.status === "active" && (
             <button className={portalStyles.portal} type="button" onClick={() => void disable(app)}>無効化</button>
           )}
