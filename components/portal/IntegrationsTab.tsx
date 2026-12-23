@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
+import Link from "next/link";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { apiJson, storeTokens } from "@lib/api";
@@ -267,9 +268,9 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken, canManageOAuthApps }: 
           <p className={styles.description}>
             web-apiを利用する外部アプリの登録・無効化は、専用ページから管理できます。
           </p>
-          <a href="/portal/oauth-apps/" className={portalStyles.portal}>
+          <Link href="/portal/oauth-apps/" className={portalStyles.portal}>
             OAuthアプリ管理を開く →
-          </a>
+          </Link>
         </section>
       )}
     </div>
