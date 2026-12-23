@@ -117,7 +117,11 @@ const AccountManagementPage: NextPage = () => {
     await load();
   };
 
-  if (checking) {\n    return <div className={styles.container}><main className={styles.main}><p>読み込み中...</p></main></div>;\n  }\n\n  if (!hasPermission(permissions, Permission.MemberManage)) {
+  if (checking) {
+    return <div className={styles.container}><main className={styles.main}><p>読み込み中...</p></main></div>;
+  }
+
+  if (!hasPermission(permissions, Permission.MemberManage)) {
     return (
       <div className={styles.container}>
         <main className={styles.main}>
