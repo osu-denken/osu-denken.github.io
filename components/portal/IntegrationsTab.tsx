@@ -5,17 +5,19 @@ import portalStyles from "@styles/Portal.module.css";
 import { apiJson, storeTokens } from "@lib/api";
 import GoogleLoginButton from "@components/GoogleLoginButton";
 import { GitHubOrgsJoin } from "@components/portal/GitHubOrgsJoin";
+import { OAuthAppsManager } from "@components/portal/OAuthAppsManager";
 
 interface IntegrationsTabProps {
   setMsg: (msg: string) => void;
   hasGitHubToken: boolean;
+  canManageOAuthApps: boolean;
 }
 
 /**
  * 外部サービスとの連携をまとめたタブ。
  * Google連携 / GitHub連携 / GitHub Organizationへの参加。
  */
-export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps) => {
+export const IntegrationsTab = ({ setMsg, hasGitHubToken, canManageOAuthApps }: IntegrationsTabProps) => {
   // 連携状態。ボタンの出し分けと、解除時の締め出し防止に使う
   const [providers, setProviders] = useState<{ hasPassword: boolean; hasGoogle: boolean } | null>(null);
 
@@ -184,6 +186,8 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps
 
       <h2 style={{ marginTop: "2rem" }}>GitHub Organization</h2>
       <GitHubOrgsJoin />
+
+      {canManageOAuthApps && <OAuthAppsManager setMsg={setMsg} />}
     </div>
   );
 };
