@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiJson } from "@lib/api";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
@@ -43,7 +43,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
 
   useEffect(() => { void load(); }, []);
 
-  const create = async (event: React.FormEvent) => {
+  const create = async (event: FormEvent) => {
     event.preventDefault();
     const uris = serverOnly ? [] : redirectUris.split("\n").map(uri => uri.trim()).filter(Boolean);
     if (!name.trim()) {
