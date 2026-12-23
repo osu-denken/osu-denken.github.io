@@ -99,9 +99,11 @@ const KansukeConsentPage: NextPage = () => {
                 }}>
                   <p style={{ marginTop: 0, marginBottom: ".35rem", color: "#aaa" }}>連携するアカウント</p>
                   <p style={{ margin: 0, fontWeight: 700 }}>{details.user.email}</p>
-                  <p style={{ margin: ".35rem 0 0", color: "#bbb" }}>
-                    学籍番号: {details.user.studentId}
-                  </p>
+                  {details.user.studentId && (
+                    <p style={{ margin: ".35rem 0 0", color: "#bbb" }}>
+                      学籍番号: {details.user.studentId}
+                    </p>
+                  )}
                 </div>
                 <h2 style={{ fontSize: "1.1rem" }}>許可する内容</h2>
                 <ul>
