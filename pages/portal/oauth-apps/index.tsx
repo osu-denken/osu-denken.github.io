@@ -6,6 +6,7 @@ import pageStyles from "@styles/OAuthApps.module.css";
 import { apiFetch, readIdToken, redirectToLogin } from "@lib/api";
 import { hasPermission, Permission } from "@lib/member";
 import { OAuthAppsManager } from "@components/portal/OAuthAppsManager";
+import { OAuthGrantsManager } from "@components/portal/OAuthGrantsManager";
 
 const OAuthAppsPage: NextPage = () => {
   const [permissions, setPermissions] = useState<number | null>(null);
@@ -48,6 +49,8 @@ const OAuthAppsPage: NextPage = () => {
         ) : canManage ? (
           <div className={pageStyles.manager}>
             <OAuthAppsManager setMsg={setMessage} />
+            <hr style={{ margin: "2.5rem 0", borderColor: "var(--border-color, #8886)" }} />
+            <OAuthGrantsManager setMsg={setMessage} />
           </div>
         ) : (
           <section className={pageStyles.denied}>
