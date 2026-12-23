@@ -1,14 +1,12 @@
 .main {
-  padding-top: 1.5rem;
-  padding-bottom: 4rem;
-  color: #f4f4f4;
+  padding-bottom: 2rem;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
   margin-bottom: 1.5rem;
-  color: #a9d8a6;
+  color: #4fafff;
   font-size: .9rem;
   text-decoration: none;
 }
@@ -16,34 +14,6 @@
 .backLink:hover {
   color: #23df1e;
   text-decoration: underline;
-}
-
-.header {
-  padding: 1.5rem 0 1.75rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid #ffffff24;
-}
-
-.eyebrow {
-  margin: 0 0 .6rem;
-  color: #23df1e;
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .14em;
-}
-
-.header h1 {
-  margin: 0 0 .65rem;
-  color: #fff;
-  font-size: clamp(1.7rem, 4vw, 2.25rem);
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.header > p:last-child {
-  margin: 0;
-  color: #ffffffa6;
-  line-height: 1.7;
 }
 
 .manager {
