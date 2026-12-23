@@ -205,7 +205,11 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps
                 <strong>{app.name}</strong>
                 {app.description && <p className={styles.description}>{app.description}</p>}
                 <p className={styles.description}>
-                  {app.connected ? "連携中" : "解除済み"} · 許可: {(app.scopes || []).map(scope => scope === "api" ? "web-api（本人の権限内）" : scope).join(", ")}
+                  {app.connected ? "連携中" : "解除済み"} · 許可: {
+                    (app.scopes || [])
+                      .map(scope => scope === "api" ? "web-api（本人の権限内）" : scope)
+                      .join(", ")
+                  }
                 </p>
               </div>
               {app.connected && (
