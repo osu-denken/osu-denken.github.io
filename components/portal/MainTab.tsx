@@ -102,7 +102,7 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
       description: "構成員名簿を閲覧します。",
       icon: "fa6-solid:address-book",
       href: "/portal/members/",
-      permission: Permission.MemberManage,
+      permission: Permission.MemberView,
     },
     {
       label: "部員管理",
