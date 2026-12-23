@@ -73,7 +73,6 @@ const RegisterByCodePage : NextPage = () => {
         }
 
         // 招待コード ?code=... があるときは合言葉は非表示にする。
-        const code = params.get("code");
         if (code) {
             apiJson("/invite/validate", {
                 method: "POST",
