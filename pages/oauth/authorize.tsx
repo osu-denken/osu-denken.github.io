@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { NextPage } from "next";
 import { apiJson, readIdToken } from "@lib/api";
 import styles from "@styles/Page.module.css";
@@ -33,7 +33,7 @@ const OAuthAuthorizePage: NextPage = () => {
     code_challenge_method: params.get("code_challenge_method") ?? "",
   }), [params]);
 
-  const submit = async (approved: boolean) => {
+  const submit = useCallback(async (approved: boolean) => {
     setBusy(true);
     setError("");
     try {
@@ -52,7 +52,7 @@ const OAuthAuthorizePage: NextPage = () => {
     } finally {
       setBusy(false);
     }
-  };
+  }, [requestBody]);
 
   useEffect(() => {
     if (!requestBody.client_id || !requestBody.redirect_uri || !requestBody.state ||
@@ -69,8 +69,7 @@ const OAuthAuthorizePage: NextPage = () => {
 
     void submit(false);
     // The authorization request is intentionally evaluated once per page load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [requestBody, submit]);
 
   const cancel = async () => {
     if (!consent) {
