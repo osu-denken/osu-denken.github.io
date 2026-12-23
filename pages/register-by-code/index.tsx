@@ -18,7 +18,7 @@ const RegisterByCodePage : NextPage = () => {
         }).then((data: any) => {
             if (data.error) {
                 if (data.error.message === "EMAIL_EXISTS") {
-                    alert("そのメールアドレスは既に使われています。");
+                    alert("そのメールアドレスは既に登録されています。既存アカウントでログインしてから、この招待リンクをもう一度開いてください。");
                     return;
                 }
 
@@ -47,13 +47,32 @@ const RegisterByCodePage : NextPage = () => {
     }
 
     useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
         if (readIdToken()) {
+            if (code) {
+                apiJson("/accounts/accept-invite", {
+                    method: "POST",
+                    body: JSON.stringify({ token: code })
+                }).then((data: any) => {
+                    if (data.success) {
+                        alert("招待を受け取りました。ポータルへ移動します。");
+                        window.location.href = "/portal/";
+                    } else {
+                        alert(data.message || "招待を受け取れませんでした。招待先のメールアドレスでログインしているか確認してください。");
+                    }
+                }).catch(error => {
+                    console.error("Failed to accept account invitation:", error);
+                    alert("招待を受け取れませんでした。");
+                });
+                return;
+            }
             alert("すでにログインしているため、ポータルページに移動します。");
             window.location.href = "/portal";
+            return;
         }
 
         // 招待コード ?code=... があるときは合言葉は非表示にする。
-        const params = new URLSearchParams(window.location.search);
         const code = params.get("code");
         if (code) {
             apiJson("/invite/validate", {
