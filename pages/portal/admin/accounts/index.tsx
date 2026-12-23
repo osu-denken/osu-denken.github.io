@@ -137,13 +137,18 @@ const AccountManagementPage: NextPage = () => {
       <main className={styles.main}>
         <h1>アカウント管理</h1>
         <p className={styles.description}>
-          部員名簿とは別に、顧問・OB・その他の関係者へアカウントを発行できます。
+          部員名簿とは別に、顧問・OB・部活共用アカウントなどを管理できます。
+          Firebaseに既に登録されているアカウントも、同じメールアドレス宛てに招待を発行すれば追加できます。
           招待先のメールアドレスを確認し、必要な機能だけを付与してください。
         </p>
         {message && <div className={portalStyles.notice}>{message}</div>}
 
         <section className={portalStyles.memberEditor}>
-          <h2>新しいアカウントを招待</h2>
+          <h2>アカウントを追加</h2>
+          <p className={styles.description}>
+            招待リンクを発行した後、既存アカウントの場合はそのアカウントでログインしてリンクを開いてください。
+            新規アカウントの場合はリンクから登録できます。受諾が完了すると下の一覧に表示されます。
+          </p>
           <form onSubmit={createInvite}>
             <div className={portalStyles.field}>
               <label htmlFor="account-name">氏名・表示名</label>
@@ -183,7 +188,7 @@ const AccountManagementPage: NextPage = () => {
           )}
         </section>
 
-        <h2>発行済みアカウント</h2>
+        <h2>登録済みアカウント</h2>
         {accounts.length === 0 ? (
           <p className={styles.description}>発行済みアカウントはありません。</p>
         ) : (
