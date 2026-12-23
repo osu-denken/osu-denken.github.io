@@ -123,13 +123,11 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
           <input type="checkbox" checked={serverOnly} onChange={e => setServerOnly(e.target.checked)} />
           サーバー専用アプリ（Client Secretをサーバーで保管）
         </label>
-        {(
-          <label>
-            リダイレクトURI（1行に1つ、HTTPS必須）
-            <textarea className={portalStyles.portal} value={redirectUris} onChange={e => setRedirectUris(e.target.value)} rows={4}
-              placeholder="https://example.com/oauth/callback" />
-          </label>
-        )}
+        <label>
+          リダイレクトURI（1行に1つ、HTTPS必須）
+          <textarea className={portalStyles.portal} value={redirectUris} onChange={e => setRedirectUris(e.target.value)} rows={4}
+            placeholder="https://example.com/oauth/callback" />
+        </label>
         <div>
           <button className={portalStyles.portal} type="submit" disabled={saving}>
             {saving ? "登録中…" : "OAuthアプリを登録"}
