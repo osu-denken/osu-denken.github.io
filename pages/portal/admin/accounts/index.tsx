@@ -29,6 +29,7 @@ const PERMISSIONS = PERMISSION_ENTRIES.filter(([bit]) => ASSIGNABLE.has(bit));
 const AccountManagementPage: NextPage = () => {
   const [accounts, setAccounts] = useState<ManagedAccount[]>([]);
   const [permissions, setPermissions] = useState(0);
+  const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [invitePermissions, setInvitePermissions] = useState(0);
@@ -57,7 +58,8 @@ const AccountManagementPage: NextPage = () => {
       .catch(error => {
         console.error("Failed to load account management:", error);
         setMessage("アカウント情報を取得できませんでした。");
-      });
+      })
+      .finally(() => setChecking(false));
   }, [load]);
 
   const toggleBit = (current: number, bit: number) => current & bit ? current & ~bit : current | bit;
@@ -115,7 +117,7 @@ const AccountManagementPage: NextPage = () => {
     await load();
   };
 
-  if (permissions && !hasPermission(permissions, Permission.MemberManage)) {
+  if (checking) {\n    return <div className={styles.container}><main className={styles.main}><p>読み込み中...</p></main></div>;\n  }\n\n  if (!hasPermission(permissions, Permission.MemberManage)) {
     return (
       <div className={styles.container}>
         <main className={styles.main}>
