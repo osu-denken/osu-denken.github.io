@@ -110,7 +110,8 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
       icon: "fa6-solid:users-gear",
       href: "/portal/admin/members/",
       permission: Permission.MemberManage,
-    },    {
+    },
+    {
       label: "アカウント管理",
       description: "部員名簿に属さない利用者の招待・権限を管理します。",
       icon: "fa6-solid:user-shield",
