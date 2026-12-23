@@ -11,6 +11,15 @@ interface IntegrationsTabProps {
   hasGitHubToken: boolean;
 }
 
+interface ConnectedApp {
+  clientId: string;
+  name: string;
+  description: string;
+  scopes: string[];
+  grantedAt: string;
+  connected: boolean;
+}
+
 /**
  * 外部サービスとの連携をまとめたタブ。
  * Google連携 / GitHub連携 / GitHub Organizationへの参加。
@@ -18,6 +27,32 @@ interface IntegrationsTabProps {
 export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps) => {
   // 連携状態。ボタンの出し分けと、解除時の締め出し防止に使う
   const [providers, setProviders] = useState<{ hasPassword: boolean; hasGoogle: boolean } | null>(null);
+  const [connectedApps, setConnectedApps] = useState<ConnectedApp[] | null>(null);
+
+  const loadConnectedApps = async () => {
+    try {
+      const data = await apiJson<{ apps?: ConnectedApp[] }>("/oauth/connected-apps/list", { method: "POST" });
+      setConnectedApps((data.apps ?? []).filter(app => app.connected));
+    } catch (e) {
+      console.error("Failed to load connected apps.", e);
+      setConnectedApps([]);
+    }
+  };
+
+  const revokeConnectedApp = async (app: ConnectedApp) => {
+    if (!confirm(`${app.name} との連携を解除しますか？`)) return;
+    try {
+      await apiJson("/oauth/connected-apps/revoke", {
+        method: "POST",
+        body: JSON.stringify({ clientId: app.clientId }),
+      });
+      setMsg(`${app.name} との連携を解除しました。`);
+      await loadConnectedApps();
+    } catch (e) {
+      console.error("Failed to revoke connected app.", e);
+      alert("アプリ連携の解除に失敗しました。");
+    }
+  };
 
   const loadProviders = () => {
     apiJson<{ hasPassword?: boolean; hasGoogle?: boolean }>("/user/providers", { method: "POST" })
@@ -25,7 +60,10 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps
       .catch(e => console.error("Failed to load providers.", e));
   };
 
-  useEffect(loadProviders, []);
+  useEffect(() => {
+    loadProviders();
+    loadConnectedApps();
+  }, []);
 
   const onLinkGoogle = async (credential: string) => {
     try {
@@ -181,6 +219,34 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken }: IntegrationsTabProps
           }
         </div>
       </details>
+
+      <h2 style={{ marginTop: "2rem" }}>アプリ連携</h2>
+      <p className={styles.description}>
+        Kansukeなどの外部アプリに、このアカウントの権限でweb-apiを利用することを許可できます。連携はいつでも解除できます。
+      </p>
+      {connectedApps === null ? (
+        <p className={styles.description}>連携アプリを確認しています…</p>
+      ) : connectedApps.length === 0 ? (
+        <p className={styles.description}>連携中のアプリはありません。</p>
+      ) : (
+        <div className={portalStyles.inputGroup}>
+          {connectedApps.map(app => (
+            <div key={app.clientId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", padding: "0.75rem 0", borderBottom: "1px solid #8884" }}>
+              <div>
+                <strong>{app.name}</strong>
+                {app.description && <p className={styles.description} style={{ margin: "0.25rem 0" }}>{app.description}</p>}
+                <small style={{ opacity: 0.7 }}>
+                  {(app.scopes ?? []).map(scope => scope === "api" ? "web-api（本人の権限内）" : scope).join("、")}
+                </small>
+              </div>
+              <button onClick={() => void revokeConnectedApp(app)} className={portalStyles.portal}
+                style={{ backgroundColor: "#a66666" }}>
+                連携を解除
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <h2 style={{ marginTop: "2rem" }}>GitHub Organization</h2>
       <GitHubOrgsJoin />
