@@ -5,7 +5,6 @@ import portalStyles from "@styles/Portal.module.css";
 import { apiJson, storeTokens } from "@lib/api";
 import GoogleLoginButton from "@components/GoogleLoginButton";
 import { GitHubOrgsJoin } from "@components/portal/GitHubOrgsJoin";
-import { OAuthAppsManager } from "@components/portal/OAuthAppsManager";
 
 interface IntegrationsTabProps {
   setMsg: (msg: string) => void;
@@ -262,7 +261,17 @@ export const IntegrationsTab = ({ setMsg, hasGitHubToken, canManageOAuthApps }: 
       <h2 style={{ marginTop: "2rem" }}>GitHub Organization</h2>
       <GitHubOrgsJoin />
 
-      {canManageOAuthApps && <OAuthAppsManager setMsg={setMsg} />}
+      {canManageOAuthApps && (
+        <section style={{ marginTop: "2rem", paddingTop: "1.25rem", borderTop: "1px solid #ffffff24" }}>
+          <h2>OAuthアプリ管理</h2>
+          <p className={styles.description}>
+            web-apiを利用する外部アプリの登録・無効化は、専用ページから管理できます。
+          </p>
+          <a href="/portal/oauth-apps/" className={portalStyles.portal}>
+            OAuthアプリ管理を開く →
+          </a>
+        </section>
+      )}
     </div>
   );
 };
