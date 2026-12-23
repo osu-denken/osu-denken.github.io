@@ -139,7 +139,7 @@ module.exports = nextConfig;
 
 ## OAuthアプリ管理
 
-OAuthアプリは、ログイン後の `/portal/` の「連携」タブ内で管理できます。表示・操作には `MemberManage`（部員管理）権限が必要です。新しいナビゲーション項目は追加していません。
+OAuthアプリは、ログイン後の `/portal/oauth-apps/` で管理できます。`/portal/` の「連携」タブから専用ページへ移動できます。表示・操作には `MemberManage`（部員管理）権限が必要です。
 
 - 通常のOAuthアプリはHTTPSのリダイレクトURIを登録します
 - サーバー専用アプリはリダイレクトURIを持たず、Client Secretをサーバー側だけで保管します
