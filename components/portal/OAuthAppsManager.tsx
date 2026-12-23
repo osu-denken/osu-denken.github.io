@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { apiJson } from "@lib/api";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
@@ -27,7 +27,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
   const [saving, setSaving] = useState(false);
   const [issuedSecret, setIssuedSecret] = useState<{ clientId: string; clientSecret: string } | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await apiJson<{ success?: boolean; apps?: OAuthApp[] }>("/v1/oauth/apps/list", { method: "POST" });
@@ -39,9 +39,9 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setMsg]);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
