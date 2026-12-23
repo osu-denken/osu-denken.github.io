@@ -72,7 +72,24 @@ const OAuthAuthorizePage: NextPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const cancel = () => {
+  const cancel = async () => {
+    if (!consent) {
+      window.location.href = "/portal/?tab=integrations";
+      return;
+    }
+    setBusy(true);
+    try {
+      const data = await apiJson<ConsentResponse>("/oauth/authorize", {
+        method: "POST",
+        body: JSON.stringify({ ...requestBody, denied: true }),
+      });
+      if (data.redirectUrl) {
+        window.location.replace(data.redirectUrl);
+        return;
+      }
+    } catch (e) {
+      console.error("Failed to deny OAuth authorization.", e);
+    }
     window.location.href = "/portal/?tab=integrations";
   };
 
