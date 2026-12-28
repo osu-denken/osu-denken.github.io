@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import breaks from "remark-breaks";
@@ -154,6 +155,48 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
 
   const parent = directory.includes("/") ? directory.slice(0, directory.lastIndexOf("/")) : "wiki";
 
+  const openInternalLink = async (href: string) => {
+    const rawPath = decodeURIComponent(href.split(/[?#]/, 1)[0]);
+    if (!rawPath) return;
+    let path: string;
+    if (rawPath.startsWith("/portal/wiki/")) {
+      path = rawPath.slice("/portal/".length);
+    } else if (rawPath.startsWith("/wiki/")) {
+      path = rawPath.slice(1);
+    } else {
+      const segments = rawPath.startsWith("/") ? [] : (document?.path ?? "wiki/").split("/").slice(0, -1);
+      for (const segment of rawPath.split("/")) {
+        if (!segment || segment === ".") continue;
+        if (segment === "..") segments.pop();
+        else segments.push(segment);
+      }
+      path = segments.join("/");
+    }
+    if (!path || path.startsWith("../") || path.includes("/../")) return;
+    const parentPath = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "wiki";
+    await loadDirectory(parentPath || "wiki");
+    await openDocument(path);
+  };
+
+  const MarkdownLink = ({ href, children, ...props }: ComponentProps<"a">) => {
+    const external = Boolean(href && /^(https?:|mailto:|tel:|\/\/)/i.test(href));
+    const anchor = Boolean(href?.startsWith("#"));
+    return (
+      <a
+        {...props}
+        href={href}
+        onClick={event => {
+          props.onClick?.(event);
+          if (event.defaultPrevented || !href || external || anchor) return;
+          event.preventDefault();
+          void openInternalLink(href);
+        }}
+      >
+        {children}
+      </a>
+    );
+  };
+
   return (
     <section className={styles.container}>
       <header className={styles.header}>
@@ -219,7 +262,7 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
                 <textarea className={styles.editor} value={draft} onChange={event => setDraft(event.target.value)} spellCheck={false} />
               ) : (
                 <article className={pageContentStyles.pageContent}>
-                  <ReactMarkdown remarkPlugins={[remarkGfm, breaks]}>{document.content}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm, breaks]} components={{ a: MarkdownLink }}>{document.content}</ReactMarkdown>
                 </article>
               )}
             </>
