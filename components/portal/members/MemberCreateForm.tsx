@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
@@ -15,6 +15,14 @@ export const MemberCreateForm = ({ busy, onSubmit, onCancel }: Props) => {
   const [name, setName] = useState("");
   const [furigana, setFurigana] = useState("");
   const [joinDate, setJoinDate] = useState("");
+
+  // 静的HTMLとの hydration mismatch を避けるため、ローカル日付はマウント後に設定する。
+  useEffect(() => {
+    const now = new Date();
+    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+      .toISOString().slice(0, 10);
+    setJoinDate(localDate);
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
