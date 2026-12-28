@@ -202,8 +202,29 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
           {app.description && <p className={styles.description}>{app.description}</p>}
           <p className={styles.description}>Client ID: <code>{app.clientId}</code></p>
           <ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
-          {app.status === "active" && (
-            <button className={portalStyles.portal} type="button" onClick={() => void disable(app)}>無効化</button>
+          {editingClientId === app.clientId ? (
+            <form onSubmit={update} style={{ display: "grid", gap: "0.7rem", marginTop: "0.8rem" }}>
+              <label>アプリ名
+                <input className={portalStyles.portal} value={editName} onChange={e => setEditName(e.target.value)} maxLength={100} required />
+              </label>
+              <label>説明
+                <input className={portalStyles.portal} value={editDescription} onChange={e => setEditDescription(e.target.value)} maxLength={500} />
+              </label>
+              <label>リダイレクトURI（1行に1つ、HTTPS必須）
+                <textarea className={portalStyles.portal} value={editRedirectUris} onChange={e => setEditRedirectUris(e.target.value)} rows={4} required />
+              </label>
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                <button className={portalStyles.portal} type="submit" disabled={updating}>{updating ? "保存中…" : "変更を保存"}</button>
+                <button className={portalStyles.portal} type="button" onClick={() => setEditingClientId(null)} disabled={updating}>キャンセル</button>
+              </div>
+            </form>
+          ) : (
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.6rem" }}>
+              <button className={portalStyles.portal} type="button" onClick={() => beginEdit(app)}>編集</button>
+              {app.status === "active" && (
+                <button className={portalStyles.portal} type="button" onClick={() => void disable(app)}>無効化</button>
+              )}
+            </div>
           )}
         </div>
       ))}
