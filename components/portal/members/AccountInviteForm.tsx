@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
-import { ACCOUNT_PERMISSION_OPTIONS, InviteAccountInput, togglePermission } from "@lib/portal/member-management";
+import { ACCOUNT_PERMISSION_OPTIONS, togglePermission } from "@lib/portal/member-management";
+import type { InviteAccountInput } from "@lib/portal/member-management";
 
 interface Props {
   busy: boolean;
