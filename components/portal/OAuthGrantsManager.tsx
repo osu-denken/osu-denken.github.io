@@ -24,7 +24,10 @@ export const OAuthGrantsManager = ({ setMsg }: { setMsg: (message: string) => vo
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiJson<{ success?: boolean; grants?: Grant[] }>("/v1/oauth/apps/grants", { method: "POST" });
+      const data = await apiJson<{ success?: boolean; grants?: Grant[] }>("/v1/oauth/apps/grants", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
       if (!data.success) throw new Error("load failed");
       setGrants(data.grants ?? []);
     } catch (error) {
