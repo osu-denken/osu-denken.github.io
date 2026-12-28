@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { apiJson } from "@lib/api";
-import styles from "@styles/Page.module.css";
-import portalStyles from "@styles/Portal.module.css";
+import styles from "@styles/OAuthApps.module.css";
 
 interface OAuthApp {
   clientId: string;
@@ -13,13 +12,10 @@ interface OAuthApp {
   createdAt: string;
 }
 
-interface OAuthAppsManagerProps {
-  setMsg: (message: string) => void;
-}
-
-export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
+export const OAuthAppsManager = ({ setMsg }: { setMsg: (message: string) => void }) => {
   const [apps, setApps] = useState<OAuthApp[]>([]);
   const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [redirectUris, setRedirectUris] = useState("");
@@ -40,7 +36,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
       setApps(data.apps ?? []);
     } catch (error) {
       console.error("Failed to load OAuth apps:", error);
-      setMsg("OAuthアプリ一覧の取得に失敗しました。");
+      setMsg("OAuthアプリ一覧を取得できませんでした。");
     } finally {
       setLoading(false);
     }
@@ -51,12 +47,8 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
   const create = async (event: FormEvent) => {
     event.preventDefault();
     const uris = redirectUris.split("\n").map(uri => uri.trim()).filter(Boolean);
-    if (!name.trim()) {
-      setMsg("アプリ名を入力してください。");
-      return;
-    }
-    if (uris.length === 0) {
-      setMsg("OAuthアプリにはリダイレクトURIが必要です。");
+    if (!name.trim() || uris.length === 0) {
+      setMsg("アプリ名とリダイレクトURIを入力してください。");
       return;
     }
     setSaving(true);
@@ -68,15 +60,12 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
       });
       if (!data.success || !data.clientId || !data.clientSecret) throw new Error("create failed");
       setIssuedSecret({ clientId: data.clientId, clientSecret: data.clientSecret });
-      setName("");
-      setDescription("");
-      setRedirectUris("");
-      setServerOnly(false);
+      setName(""); setDescription(""); setRedirectUris(""); setServerOnly(false); setCreating(false);
       await load();
-      setMsg("OAuthアプリを登録しました。Client Secretはこの画面を離れると再表示できません。");
+      setMsg("アプリを登録しました。Client Secretは必ず安全な場所に保存してください。");
     } catch (error) {
       console.error("Failed to create OAuth app:", error);
-      setMsg("OAuthアプリの登録に失敗しました。入力内容と権限を確認してください。");
+      setMsg("OAuthアプリを登録できませんでした。入力内容を確認してください。");
     } finally {
       setSaving(false);
     }
@@ -101,12 +90,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
     try {
       const data = await apiJson<{ success?: boolean }>("/v1/oauth/apps/update", {
         method: "POST",
-        body: JSON.stringify({
-          clientId: editingClientId,
-          name: editName.trim(),
-          description: editDescription.trim(),
-          redirectUris: uris,
-        }),
+        body: JSON.stringify({ clientId: editingClientId, name: editName.trim(), description: editDescription.trim(), redirectUris: uris }),
       });
       if (!data.success) throw new Error("update failed");
       setEditingClientId(null);
@@ -114,7 +98,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
       setMsg("OAuthアプリを更新しました。");
     } catch (error) {
       console.error("Failed to update OAuth app:", error);
-      setMsg("OAuthアプリの更新に失敗しました。URIがHTTPSであることと、重複がないことを確認してください。");
+      setMsg("OAuthアプリを更新できませんでした。URIがHTTPSであることと、重複がないことを確認してください。");
     } finally {
       setUpdating(false);
     }
@@ -124,8 +108,7 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
     if (!window.confirm(`「${app.name}」を無効化しますか？\nこのアプリの連携済みトークンもすべて失効します。`)) return;
     try {
       const data = await apiJson<{ success?: boolean }>("/v1/oauth/apps/disable", {
-        method: "POST",
-        body: JSON.stringify({ clientId: app.clientId }),
+        method: "POST", body: JSON.stringify({ clientId: app.clientId }),
       });
       if (!data.success) throw new Error("disable failed");
       setIssuedSecret(null);
@@ -133,102 +116,111 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
       setMsg(`「${app.name}」を無効化しました。`);
     } catch (error) {
       console.error("Failed to disable OAuth app:", error);
-      setMsg("OAuthアプリの無効化に失敗しました。");
+      setMsg("OAuthアプリを無効化できませんでした。");
     }
   };
 
-  const copy = async (value: string) => {
+  const copy = async (value: string, label: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setMsg("クリップボードにコピーしました。");
+      setMsg(`${label}をコピーしました。`);
     } catch {
       setMsg("コピーできませんでした。値を選択して手動でコピーしてください。");
     }
   };
 
   return (
-    <section style={{ marginTop: "2rem" }}>
-      <h2>OAuthアプリ管理</h2>
-      <p className={styles.description}>
-        外部アプリがweb-apiを利用するためのOAuthクライアントを登録・管理します。登録には部員管理権限が必要です。
-      </p>
-
-      <form onSubmit={create} style={{ display: "grid", gap: "0.7rem", maxWidth: "42rem" }}>
-        <label>
-          アプリ名
-          <input className={portalStyles.portal} value={name} onChange={e => setName(e.target.value)} maxLength={100} required />
-        </label>
-        <label>
-          説明
-          <input className={portalStyles.portal} value={description} onChange={e => setDescription(e.target.value)} maxLength={500} />
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <input type="checkbox" checked={serverOnly} onChange={e => setServerOnly(e.target.checked)} />
-          サーバー専用アプリ（Client Secretをサーバーで保管）
-        </label>
-        <label>
-          リダイレクトURI（1行に1つ、HTTPS必須）
-          <textarea className={portalStyles.portal} value={redirectUris} onChange={e => setRedirectUris(e.target.value)} rows={4}
-            placeholder="https://example.com/oauth/callback" />
-        </label>
+    <section className={styles.section}>
+      <div className={styles.sectionHeader}>
         <div>
-          <button className={portalStyles.portal} type="submit" disabled={saving}>
-            {saving ? "登録中…" : "OAuthアプリを登録"}
-          </button>
+          <h2>登録済みアプリ</h2>
+          <p>web-apiへの接続を許可するアプリを管理します。</p>
         </div>
-      </form>
+        <button type="button" className={styles.primaryButton} onClick={() => setCreating(value => !value)}>
+          {creating ? "登録フォームを閉じる" : "＋ アプリを登録"}
+        </button>
+      </div>
+
+      {creating && (
+        <form onSubmit={create} className={styles.formCard}>
+          <h3>新しいOAuthアプリ</h3>
+          <div className={styles.fieldGrid}>
+            <label className={styles.field}>アプリ名
+              <input value={name} onChange={e => setName(e.target.value)} maxLength={100} required placeholder="例：central-kansuke" />
+            </label>
+            <label className={styles.field}>説明
+              <input value={description} onChange={e => setDescription(e.target.value)} maxLength={500} placeholder="アプリの用途" />
+            </label>
+          </div>
+          <label className={styles.field}>リダイレクトURI
+            <textarea value={redirectUris} onChange={e => setRedirectUris(e.target.value)} rows={3} required placeholder={"https://example.com/api/oauth/callback\n1行に1つ入力"} />
+            <span className={styles.hint}>認証後に戻るURL。登録後は、認証リクエストのredirect_uriと完全一致させる必要があります。</span>
+          </label>
+          <label className={styles.checkboxField}>
+            <input type="checkbox" checked={serverOnly} onChange={e => setServerOnly(e.target.checked)} />
+            <span><strong>サーバー専用アプリ</strong><small>Client Secretを安全なサーバー環境で保管するアプリ向け</small></span>
+          </label>
+          <div className={styles.formActions}>
+            <button className={styles.primaryButton} type="submit" disabled={saving}>{saving ? "登録中…" : "アプリを登録"}</button>
+            <button className={styles.secondaryButton} type="button" onClick={() => setCreating(false)} disabled={saving}>キャンセル</button>
+          </div>
+        </form>
+      )}
 
       {issuedSecret && (
-        <div style={{ marginTop: "1rem", padding: "1rem", border: "1px solid #b58b35", borderRadius: "8px" }}>
-          <strong>Client Secret（今回のみ表示）</strong>
-          <p className={styles.description}>この値は再表示できません。必ずアプリの安全なサーバー側に保存してください。</p>
-          <p><code>Client ID: {issuedSecret.clientId}</code></p>
-          <p><code style={{ overflowWrap: "anywhere" }}>{issuedSecret.clientSecret}</code></p>
-          <button className={portalStyles.portal} type="button" onClick={() => void copy(issuedSecret.clientId)}>Client IDをコピー</button>{" "}
-          <button className={portalStyles.portal} type="button" onClick={() => void copy(issuedSecret.clientSecret)}>Client Secretをコピー</button>
-          <button className={portalStyles.portal} type="button" onClick={() => setIssuedSecret(null)}>表示を閉じる</button>
+        <div className={styles.secretNotice}>
+          <div className={styles.noticeHeading}>登録が完了しました — Client Secretを保存してください</div>
+          <p>このSecretは今回しか表示されません。ブラウザ側のコードや公開リポジトリには保存しないでください。</p>
+          <div className={styles.secretRow}><span>Client ID</span><code>{issuedSecret.clientId}</code><button type="button" onClick={() => void copy(issuedSecret.clientId, "Client ID")}>コピー</button></div>
+          <div className={styles.secretRow}><span>Client Secret</span><code>{issuedSecret.clientSecret}</code><button type="button" onClick={() => void copy(issuedSecret.clientSecret, "Client Secret")}>コピー</button></div>
+          <button className={styles.textButton} type="button" onClick={() => setIssuedSecret(null)}>保存したので閉じる</button>
         </div>
       )}
 
-      <h3 style={{ marginTop: "1.5rem" }}>登録済みアプリ</h3>
-      {loading ? <p className={styles.description}>読み込み中…</p> : apps.length === 0 ? (
-        <p className={styles.description}>OAuthアプリはまだ登録されていません。</p>
-      ) : apps.map(app => (
-        <div key={app.clientId} style={{ border: "1px solid var(--border-color, #8886)", borderRadius: "8px", padding: "0.9rem", marginBottom: "0.7rem" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-            <strong>{app.name}</strong>
-            <span>{app.status === "active" ? "有効" : "無効"} · {app.serverOnly ? "サーバー専用" : "ブラウザOAuth"}</span>
-          </div>
-          {app.description && <p className={styles.description}>{app.description}</p>}
-          <p className={styles.description}>Client ID: <code>{app.clientId}</code></p>
-          <ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
-          {editingClientId === app.clientId ? (
-            <form onSubmit={update} style={{ display: "grid", gap: "0.7rem", marginTop: "0.8rem" }}>
-              <label>アプリ名
-                <input className={portalStyles.portal} value={editName} onChange={e => setEditName(e.target.value)} maxLength={100} required />
-              </label>
-              <label>説明
-                <input className={portalStyles.portal} value={editDescription} onChange={e => setEditDescription(e.target.value)} maxLength={500} />
-              </label>
-              <label>リダイレクトURI（1行に1つ、HTTPS必須）
-                <textarea className={portalStyles.portal} value={editRedirectUris} onChange={e => setEditRedirectUris(e.target.value)} rows={4} required />
-              </label>
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                <button className={portalStyles.portal} type="submit" disabled={updating}>{updating ? "保存中…" : "変更を保存"}</button>
-                <button className={portalStyles.portal} type="button" onClick={() => setEditingClientId(null)} disabled={updating}>キャンセル</button>
+      {loading ? <p className={styles.emptyState}>アプリを読み込んでいます…</p> : apps.length === 0 ? (
+        <div className={styles.emptyState}>登録済みのアプリはありません。</div>
+      ) : (
+        <div className={styles.appList}>
+          {apps.map(app => (
+            <article key={app.clientId} className={styles.appCard}>
+              <div className={styles.appTop}>
+                <div className={styles.appIdentity}>
+                  <h3>{app.name}</h3>
+                  {app.description && <p>{app.description}</p>}
+                </div>
+                <div className={styles.badges}>
+                  <span className={app.status === "active" ? styles.statusActive : styles.statusDisabled}>{app.status === "active" ? "有効" : "無効"}</span>
+                  <span className={styles.typeBadge}>{app.serverOnly ? "サーバー専用" : "ブラウザOAuth"}</span>
+                </div>
               </div>
-            </form>
-          ) : (
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.6rem" }}>
-              <button className={portalStyles.portal} type="button" onClick={() => beginEdit(app)}>編集</button>
-              {app.status === "active" && (
-                <button className={portalStyles.portal} type="button" onClick={() => void disable(app)}>無効化</button>
+              <div className={styles.appDetails}>
+                <div className={styles.detailLabel}>Client ID</div>
+                <div className={styles.copyValue}><code>{app.clientId}</code><button type="button" onClick={() => void copy(app.clientId, "Client ID")}>コピー</button></div>
+                <div className={styles.detailLabel}>リダイレクトURI</div>
+                <ul className={styles.uriList}>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code><button type="button" onClick={() => void copy(uri, "URI")}>コピー</button></li>)}</ul>
+              </div>
+
+              {editingClientId === app.clientId ? (
+                <form onSubmit={update} className={styles.editForm}>
+                  <label className={styles.field}>アプリ名<input value={editName} onChange={e => setEditName(e.target.value)} maxLength={100} required /></label>
+                  <label className={styles.field}>説明<input value={editDescription} onChange={e => setEditDescription(e.target.value)} maxLength={500} /></label>
+                  <label className={styles.field}>リダイレクトURI<textarea value={editRedirectUris} onChange={e => setEditRedirectUris(e.target.value)} rows={3} required /></label>
+                  <div className={styles.formActions}>
+                    <button className={styles.primaryButton} type="submit" disabled={updating}>{updating ? "保存中…" : "変更を保存"}</button>
+                    <button className={styles.secondaryButton} type="button" onClick={() => setEditingClientId(null)} disabled={updating}>キャンセル</button>
+                  </div>
+                </form>
+              ) : (
+                <div className={styles.cardActions}>
+                  <button className={styles.secondaryButton} type="button" onClick={() => beginEdit(app)}>設定を編集</button>
+                  {app.status === "active" && <button className={styles.dangerButton} type="button" onClick={() => void disable(app)}>アプリを無効化</button>}
+                </div>
               )}
-            </div>
-          )}
+            </article>
+          ))}
         </div>
-      ))}
-      <button className={portalStyles.portal} type="button" onClick={() => void load()} disabled={loading}>一覧を再読み込み</button>
+      )}
+      <div className={styles.listFooter}><span>{apps.length} 件のアプリ</span><button className={styles.textButton} type="button" onClick={() => void load()} disabled={loading}>一覧を再読み込み</button></div>
     </section>
   );
 };
