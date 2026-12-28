@@ -2,6 +2,9 @@
   background-color: #2a2a2a;
   width: 100%;
   position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1001;
   height: 45px;
   box-shadow: 0px 4px 10px #000;
