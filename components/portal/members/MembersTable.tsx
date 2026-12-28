@@ -16,7 +16,7 @@ export const MembersTable = ({ members, canManage, onSelect }: Props) => (
       <table>
         <thead><tr>
           <th>学籍番号</th><th>氏名</th><th>役職</th><th>在籍</th>
-          <th>アカウント</th><th>入部日</th>{canManage && <th>操作</th>}
+          {canManage && <th>アカウント</th>}<th>入部日</th>{canManage && <th>操作</th>}
         </tr></thead>
         <tbody>{members.map(member => (
           <tr key={member.id}>
@@ -24,7 +24,7 @@ export const MembersTable = ({ members, canManage, onSelect }: Props) => (
             <td><ruby>{member.name}<rp>（</rp><rt>{member.furigana}</rt><rp>）</rp></ruby></td>
             <td>{roleLabel(member.roleBits)}</td>
             <td>{statusLabel(member.status)}</td>
-            <td>{canManage ? (member.hasAccount ? "連携済み" : "未連携") : "—"}</td>
+            {canManage && <td>{member.hasAccount ? "連携済み" : "未連携"}</td>}
             <td>{dateLabel(member.joinDate)}</td>
             {canManage && <td><button type="button" className={portalStyles.portal}
               onClick={() => onSelect(member)}>詳細・編集</button></td>}
