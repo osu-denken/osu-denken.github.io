@@ -9,6 +9,15 @@ export interface ManagedAccount {
   createdAt: string;
 }
 
+export interface PendingInvite {
+  id: number;
+  email: string;
+  name: string;
+  permBits: number;
+  createdAt: string;
+  expiresAt: string;
+}
+
 export interface CreateMemberInput {
   studentId: string;
   name: string;
