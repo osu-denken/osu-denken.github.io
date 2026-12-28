@@ -86,6 +86,12 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
       external: true,
       permission: Permission.DiscordInviteView,
     },
+    {
+      label: "カンスケを開く",
+      description: "ネットワークを自動判定してカンスケに接続します。",
+      icon: "fa6-solid:robot",
+      href: "/portal/kansuke/",
+    },
   ];
 
   // 管理・幹部向け
