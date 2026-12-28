@@ -75,7 +75,7 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
     if (!requested?.trim()) return;
     const filename = requested.trim().endsWith(".md") ? requested.trim() : `${requested.trim()}.md`;
     const path = `${directory}/${filename}`;
-    const content = `# ${filename.replace(/\\.md$/i, "")}\\n\\n`;
+    const content = `# ${filename.replace(/\.md$/i, "")}\n\n`;
     setLoading(true);
     try {
       const response = await apiFetch("/v1/knowledge/create", {
@@ -132,9 +132,12 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
           <h2>ナレッジベース</h2>
           <p>電子計算研究部の資料・手順・引継ぎを閲覧できます。</p>
         </div>
-        {canEdit && document && !editing && (
-          <button className={portalStyles.portal} onClick={() => setEditing(true)}>編集</button>
-        )}
+        <div className={styles.actions}>
+          {canEdit && <button className={portalStyles.portal} onClick={() => void createDocument()} disabled={loading}>新規作成</button>}
+          {canEdit && document && !editing && (
+            <button className={portalStyles.portal} onClick={() => setEditing(true)}>編集</button>
+          )}
+        </div>
       </header>
 
       <div className={styles.layout}>
