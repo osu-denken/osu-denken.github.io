@@ -1,7 +1,8 @@
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { dateLabel } from "@lib/member";
-import { accountPermissionLabel, PendingInvite } from "@lib/portal/member-management";
+import { accountPermissionLabel } from "@lib/portal/member-management";
+import type { PendingInvite } from "@lib/portal/member-management";
 
 interface Props {
   invites: PendingInvite[];
