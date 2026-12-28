@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import portalStyles from "@styles/Portal.module.css";
-import { ACCOUNT_PERMISSION_OPTIONS, ManagedAccount, togglePermission } from "@lib/portal/member-management";
+import { ACCOUNT_PERMISSION_OPTIONS, togglePermission } from "@lib/portal/member-management";
+import type { ManagedAccount } from "@lib/portal/member-management";
 
 interface Props {
   account: ManagedAccount;
