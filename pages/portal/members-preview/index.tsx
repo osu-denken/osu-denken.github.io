@@ -152,8 +152,12 @@ const MembersPreviewPage: NextPage = () => {
       <main className={styles.main}>
         <div className={portalStyles.pageHeader}>
           <div>
-            <h1>{canManage ? "メンバー管理（試作）" : "構成員名簿"}</h1>
-            <p className={styles.description}>部員名簿と外部アカウントをまとめて管理します。</p>
+            <h1>{loading ? "メンバー" : canManage ? "メンバー管理（試作）" : "構成員名簿"}</h1>
+            <p className={styles.description}>
+              {canManage
+                ? "部員名簿と外部アカウントをまとめて管理します。"
+                : "部員の構成や在籍状況を確認できます。"}
+            </p>
           </div>
           <Link className={portalStyles.portal} href="/portal/?tab=main">戻る</Link>
         </div>
