@@ -86,13 +86,13 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
     setEditingClientId(app.clientId);
     setEditName(app.name);
     setEditDescription(app.description);
-    setEditRedirectUris(app.redirectUris.join("\\n"));
+    setEditRedirectUris(app.redirectUris.join("\n"));
   };
 
   const update = async (event: FormEvent) => {
     event.preventDefault();
     if (!editingClientId) return;
-    const uris = editRedirectUris.split("\\n").map(uri => uri.trim()).filter(Boolean);
+    const uris = editRedirectUris.split("\n").map(uri => uri.trim()).filter(Boolean);
     if (!editName.trim() || uris.length === 0) {
       setMsg("アプリ名とリダイレクトURIを入力してください。");
       return;
