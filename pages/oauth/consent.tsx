@@ -1,7 +1,6 @@
 import type { NextPage } from "next";
 import Head from "next/head";
 import { useCallback, useEffect, useState } from "react";
-import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import consentStyles from "@styles/OAuthConsent.module.css";
 import { apiFetch, readIdToken, redirectToLogin } from "@lib/api";
@@ -103,7 +102,7 @@ const KansukeConsentPage: NextPage = () => {
                   この操作にはweb-apiへのログインが必要です。表示されているアカウントが、Kansukeで利用している本人のアカウントであることを確認してください。
                 </p>
                 {details.application.description && (
-                  <p className={styles.description}>{details.application.description}</p>
+                  <p className={consentStyles.description}>{details.application.description}</p>
                 )}
                 <div className={consentStyles.account}>
                   <p className={consentStyles.accountLabel}>連携するアカウント</p>
@@ -119,10 +118,10 @@ const KansukeConsentPage: NextPage = () => {
                   <li>web-apiの情報をあなたのアカウントとして参照する</li>
                   <li>あなたがweb-apiで許可されている操作を実行する</li>
                 </ul>
-                <p className={styles.description}>
+                <p className={consentStyles.description}>
                   Kansukeに管理者権限が付与されるわけではありません。実際に可能な操作は、web-api側であなたに設定されている権限によって制限されます。
                 </p>
-                <p className={styles.description}>
+                <p className={consentStyles.description}>
                   連携はKansukeの設定画面、またはこのサイトの「ポータル → 連携」からいつでも解除できます。
                 </p>
                 <div className={consentStyles.actions}>
