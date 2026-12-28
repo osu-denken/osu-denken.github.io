@@ -7,7 +7,16 @@ export { Permission, Role, hasPermission };
  * 役職だけで既に与えられる権限。個人単位で足す意味がないものを隠すのに使う
  * @param roleBits 役職ビット
  */
-export const rolePermissions = (roleBits: number): number => resolvePermissions(roleBits);
+export const rolePermissions = (roleBits: number): number => {
+  let permissions = resolvePermissions(roleBits);
+  const memberRoles = Role.Member | Role.Other | Role.Executive | Role.Manager |
+    Role.Accountant | Role.ChiefClerk | Role.ViceLeader | Role.Leader;
+  const executiveRoles = Role.Executive | Role.Manager | Role.Accountant |
+    Role.ChiefClerk | Role.ViceLeader | Role.Leader;
+  if (roleBits & memberRoles) permissions |= 1 << 16;
+  if (roleBits & executiveRoles) permissions |= 1 << 17;
+  return permissions;
+};
 
 export const PERMISSION_ENTRIES: readonly [number, string][] = [
   [Permission.DiscordInviteView, "Discord招待コード閲覧"],
