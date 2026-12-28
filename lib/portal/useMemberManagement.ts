@@ -55,13 +55,25 @@ export const useMemberManagement = () => {
     finally { setBusy(false); }
   }, []);
 
+  // 書き込みの成功と一覧の再取得は別の結果として扱う。
+  // 再取得に失敗しても、成功した書き込みを失敗として再試行させない。
+  const refreshAfterWrite = useCallback(async (): Promise<boolean> => {
+    try {
+      await reload();
+      return true;
+    } catch (error) {
+      console.error("Write succeeded, but member management refresh failed:", error);
+      return false;
+    }
+  }, [reload]);
+
   const createMember = useCallback((input: CreateMemberInput) => run(async () => {
     const result = await apiJson<ApiResult & { id?: number }>("/members/create", {
       method: "POST", body: JSON.stringify(input),
     });
     requireSuccess(result, "部員を追加できませんでした。");
-    await reload();
-  }), [reload, run]);
+    return { refreshed: await refreshAfterWrite() };
+  }), [refreshAfterWrite, run]);
 
   const inviteAccount = useCallback((input: InviteAccountInput) => run(async () => {
     const result = await apiJson<ApiResult & { token?: string }>("/accounts/invite", {
@@ -69,32 +81,32 @@ export const useMemberManagement = () => {
     });
     requireSuccess(result, "招待リンクを発行できませんでした。");
     if (!result.token) throw new Error("招待リンクがAPIから返されませんでした。");
-    return result.token;
-  }), [run]);
+    return { token: result.token, refreshed: await refreshAfterWrite() };
+  }), [refreshAfterWrite, run]);
 
   const updateAccount = useCallback((input: { id: number; name: string; permBits: number }) => run(async () => {
     const result = await apiJson<ApiResult>("/accounts/update", {
       method: "POST", body: JSON.stringify(input),
     });
     requireSuccess(result, "外部アカウントを更新できませんでした。");
-    await reload();
-  }), [reload, run]);
+    return { refreshed: await refreshAfterWrite() };
+  }), [refreshAfterWrite, run]);
 
   const setAccountStatus = useCallback((account: ManagedAccount, status: "active" | "disabled") => run(async () => {
     const result = await apiJson<ApiResult>("/accounts/update", {
       method: "POST", body: JSON.stringify({ id: account.id, status }),
     });
     requireSuccess(result, "アカウントの状態を変更できませんでした。");
-    await reload();
-  }), [reload, run]);
+    return { refreshed: await refreshAfterWrite() };
+  }), [refreshAfterWrite, run]);
 
   const cancelInvite = useCallback((id: number) => run(async () => {
     const result = await apiJson<ApiResult>("/accounts/cancel-invite", {
       method: "POST", body: JSON.stringify({ id }),
     });
     requireSuccess(result, "招待を取り消せませんでした。");
-    await reload();
-  }), [reload, run]);
+    return { refreshed: await refreshAfterWrite() };
+  }), [refreshAfterWrite, run]);
 
   return {
     members, accounts, pendingInvites, permissions, canManage, loading, busy, setLoading,
