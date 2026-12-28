@@ -10,6 +10,7 @@ import { MemberPanel } from "@components/portal/MemberPanel";
 import { AccountEditor } from "@components/portal/members/AccountEditor";
 import { AccountInviteForm } from "@components/portal/members/AccountInviteForm";
 import { AccountsTable } from "@components/portal/members/AccountsTable";
+import { PendingInvitesTable } from "@components/portal/members/PendingInvitesTable";
 import { MemberCreateForm } from "@components/portal/members/MemberCreateForm";
 import { MembersTable } from "@components/portal/members/MembersTable";
 
@@ -24,8 +25,8 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const MembersPreviewPage: NextPage = () => {
   const {
-    members, accounts, permissions, canManage, loading, busy, setLoading,
-    reload, createMember, inviteAccount, updateAccount, setAccountStatus,
+    members, accounts, pendingInvites, permissions, canManage, loading, busy, setLoading,
+    reload, createMember, inviteAccount, updateAccount, setAccountStatus, cancelInvite,
   } = useMemberManagement();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -67,26 +68,29 @@ const MembersPreviewPage: NextPage = () => {
 
   const handleCreateMember = async (input: {
     studentId: string; name: string; furigana: string; joinDate: string;
-  }) => {
+  }): Promise<boolean> => {
     try {
       await createMember(input);
       setShowNewMember(false);
       setSelectedMember(null);
       setMessage("部員を追加しました。");
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "部員を追加できませんでした。");
-      throw error;
+      return false;
     }
   };
 
-  const handleInvite = async (input: { name: string; email: string; permBits: number }) => {
+  const handleInvite = async (input: { name: string; email: string; permBits: number }): Promise<boolean> => {
     try {
       const token = await inviteAccount(input);
       setInviteUrl(`${window.location.origin}/register-by-code/?code=${encodeURIComponent(token)}`);
       setMessage("招待リンクを発行しました。対象者本人に共有してください。");
+      await reload();
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "招待リンクを発行できませんでした。");
-      throw error;
+      return false;
     }
   };
 
@@ -97,6 +101,17 @@ const MembersPreviewPage: NextPage = () => {
       setMessage("外部アカウントを更新しました。");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "外部アカウントを更新できませんでした。");
+    }
+  };
+
+  const handleCancelInvite = async (invite: { id: number; name: string; email: string }) => {
+    if (!window.confirm(`${invite.name}（${invite.email}）への招待を取り消しますか？`)) return;
+    try {
+      await cancelInvite(invite.id);
+      setInviteUrl("");
+      setMessage("招待を取り消しました。");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "招待を取り消せませんでした。");
     }
   };
 
@@ -130,6 +145,7 @@ const MembersPreviewPage: NextPage = () => {
             <div><strong>{members.length}</strong><p className={styles.description}>部員</p></div>
             {canManage && <>
               <div><strong>{accounts.length}</strong><p className={styles.description}>外部アカウント</p></div>
+              <div><strong>{pendingInvites.length}</strong><p className={styles.description}>招待中</p></div>
               <div><strong>{members.filter(member => member.status === "pre-active").length}</strong><p className={styles.description}>承認待ち</p></div>
             </>}
           </div>
@@ -191,6 +207,8 @@ const MembersPreviewPage: NextPage = () => {
                     .catch(() => setMessage("リンクをコピーできませんでした。"));
                 }} />
             </section> : null}
+
+            <PendingInvitesTable invites={pendingInvites} busy={busy} onCancel={handleCancelInvite} />
 
             <div style={{ marginTop: "2rem" }}>
               <AccountsTable
