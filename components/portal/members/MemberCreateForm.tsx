@@ -31,7 +31,6 @@ export const MemberCreateForm = ({ busy, onSubmit, onCancel }: Props) => {
     setStudentId("");
     setName("");
     setFurigana("");
-    setJoinDate("");
   };
 
   return (
