@@ -17,20 +17,16 @@ const OAuthAppsPage: NextPage = () => {
       redirectToLogin("portal/oauth-apps/");
       return;
     }
-
     apiFetch("/portal", { method: "POST" })
       .then(async response => {
-        if (response.status === 401) {
-          redirectToLogin("portal/oauth-apps/");
-          return;
-        }
+        if (response.status === 401) { redirectToLogin("portal/oauth-apps/"); return; }
         if (!response.ok) throw new Error("ポータル情報を取得できませんでした。");
         const data = await response.json();
         setPermissions(Number(data.permissions ?? 0));
       })
       .catch(error => {
         console.error("Failed to load OAuth app permissions:", error);
-        setMessage("権限情報の取得に失敗しました。ページを再読み込みしてください。");
+        setMessage("権限情報を取得できませんでした。ページを再読み込みしてください。");
       });
   }, []);
 
@@ -41,15 +37,14 @@ const OAuthAppsPage: NextPage = () => {
       <main className={`${styles.main} ${pageStyles.main}`}>
         <Link href="/portal/?tab=integrations" className={pageStyles.backLink}>← ポータルの連携設定へ戻る</Link>
         <h1>OAuthアプリ管理</h1>
-        <p className={styles.description}>電研 web-api を利用する外部アプリケーションを登録・管理します。</p>
-
+        <p className={styles.description}>電研 web-api を利用するアプリと、ユーザーごとの連携許可を管理します。</p>
         {message && <p className={pageStyles.notice} role="alert">{message}</p>}
         {permissions === null && !message ? (
           <p className={pageStyles.loading}>権限を確認しています…</p>
         ) : canManage ? (
           <div className={pageStyles.manager}>
             <OAuthAppsManager setMsg={setMessage} />
-            <hr style={{ margin: "2.5rem 0", borderColor: "var(--border-color, #8886)" }} />
+            <hr />
             <OAuthGrantsManager setMsg={setMessage} />
           </div>
         ) : (
