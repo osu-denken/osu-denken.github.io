@@ -1,6 +1,7 @@
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
-import { AdminMember, dateLabel, roleLabel, statusLabel } from "@lib/member";
+import { dateLabel, roleLabel, statusLabel } from "@lib/member";
+import type { AdminMember } from "@lib/member";
 
 interface Props {
   members: AdminMember[];
