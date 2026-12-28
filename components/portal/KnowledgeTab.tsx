@@ -38,7 +38,14 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
       const response = await apiFetch(`/v1/knowledge/list?path=${encodeURIComponent(path)}`, { method: "GET" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      setEntries(data.files ?? []);
+      const files = data.files ?? [];
+      setEntries(path === "wiki"
+        ? [
+            { name: "ナレッジトップ", path: "README.md", type: "file", sha: "", size: 0 },
+            { name: "ルール", path: "rule", type: "dir", sha: "", size: 0 },
+            ...files
+          ]
+        : files);
       setDirectory(path);
     } catch (error) {
       console.error("Failed to load knowledge directory:", error);
