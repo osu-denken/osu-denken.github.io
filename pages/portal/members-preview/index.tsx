@@ -71,7 +71,7 @@ const MembersPreviewPage: NextPage = () => {
   }), [accounts, filter, normalizedQuery]);
 
   const showMembers = filter !== "accounts" && filter !== "disabled";
-  const showAccounts = canManage && filter !== "members" && filter !== "pending";
+  const showAccounts = canManage && (filter === "all" || filter === "accounts" || filter === "disabled");
 
   const handleCreateMember = async (input: {
     studentId: string; name: string; furigana: string; joinDate: string;
