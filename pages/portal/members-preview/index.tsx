@@ -1,4 +1,5 @@
 import type { NextPage } from "next";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
@@ -135,7 +136,7 @@ const MembersPreviewPage: NextPage = () => {
             <h1>メンバー管理（試作）</h1>
             <p className={styles.description}>部員名簿と外部アカウントをまとめて管理します。</p>
           </div>
-          <a className={portalStyles.portal} href="/portal/?tab=main">戻る</a>
+          <Link className={portalStyles.portal} href="/portal/?tab=main">戻る</Link>
         </div>
 
         {message && <div className={portalStyles.notice} role="status">{message}</div>}
