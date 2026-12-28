@@ -17,7 +17,7 @@ const ClubAiPage: NextPage = () => {
 
   useEffect(() => {
     if (!readIdToken()) {
-      window.location.href = "/?i=portal/kansuke/#login";
+      window.location.href = "/?i=portal/club-ai/#login";
       return;
     }
 
@@ -71,7 +71,7 @@ const ClubAiPage: NextPage = () => {
     <div className={styles.container}>
       <main className={styles.main}>
         <div className={portalStyles.pageHeader}>
-          <h1>Club-AI</h1>
+          <h1>セントラルカンスケ</h1>
           <Link className={portalStyles.portal} href="/portal/?tab=main">ポータルに戻る</Link>
         </div>
 
