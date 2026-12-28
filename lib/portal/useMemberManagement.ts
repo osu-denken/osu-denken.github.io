@@ -2,12 +2,12 @@ import { useCallback, useState } from "react";
 import { apiJson } from "@lib/api";
 import { AdminMember, hasPermission, Permission, PublicMember } from "@lib/member";
 import {
-  CreateMemberInput, InviteAccountInput, ManagedAccount
+  CreateMemberInput, InviteAccountInput, ManagedAccount, PendingInvite
 } from "@lib/portal/member-management";
 
 interface PortalResponse { permissions?: number; }
 interface MembersResponse { members?: AdminMember[]; message?: string; success?: boolean; }
-interface AccountsResponse { accounts?: ManagedAccount[]; message?: string; success?: boolean; }
+interface AccountsResponse { accounts?: ManagedAccount[]; invites?: PendingInvite[]; message?: string; success?: boolean; }
 interface ApiResult { success?: boolean; message?: string; }
 
 const requireSuccess = (result: ApiResult, fallback: string): void => {
@@ -17,6 +17,7 @@ const requireSuccess = (result: ApiResult, fallback: string): void => {
 export const useMemberManagement = () => {
   const [members, setMembers] = useState<AdminMember[]>([]);
   const [accounts, setAccounts] = useState<ManagedAccount[]>([]);
+  const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [permissions, setPermissions] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -35,12 +36,14 @@ export const useMemberManagement = () => {
       if (!accountData.success) throw new Error(accountData.message || "外部アカウントを取得できませんでした。");
       setMembers(memberData.members ?? []);
       setAccounts(accountData.accounts ?? []);
+      setPendingInvites(accountData.invites ?? []);
     } else {
       const publicMembers = await apiJson<PublicMember[]>("/portal/members", { method: "GET" });
       setMembers((publicMembers ?? []).map((member, index) => ({
         ...member, id: index, email: "", permBits: 0, approvedAt: null, hasAccount: false,
       })));
       setAccounts([]);
+      setPendingInvites([]);
     }
     setPermissions(nextPermissions);
   }, []);
@@ -81,6 +84,14 @@ export const useMemberManagement = () => {
       method: "POST", body: JSON.stringify({ id: account.id, status }),
     });
     requireSuccess(result, "アカウントの状態を変更できませんでした。");
+    await reload();
+  }), [reload, run]);
+
+  const cancelInvite = useCallback((id: number) => run(async () => {
+    const result = await apiJson<ApiResult>("/accounts/cancel-invite", {
+      method: "POST", body: JSON.stringify({ id }),
+    });
+    requireSuccess(result, "招待を取り消せませんでした。");
     await reload();
   }), [reload, run]);
 
