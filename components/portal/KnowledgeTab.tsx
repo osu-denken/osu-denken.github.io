@@ -69,6 +69,35 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
     entry.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
   ), [entries, query]);
 
+  const createDocument = async () => {
+    if (!canEdit) return;
+    const requested = window.prompt("新しいMarkdownファイル名（.md）");
+    if (!requested?.trim()) return;
+    const filename = requested.trim().endsWith(".md") ? requested.trim() : `${requested.trim()}.md`;
+    const path = `${directory}/${filename}`;
+    const content = `# ${filename.replace(/\\.md$/i, "")}\\n\\n`;
+    setLoading(true);
+    try {
+      const response = await apiFetch("/v1/knowledge/create", {
+        method: "POST",
+        body: JSON.stringify({ path, content })
+      });
+      if (response.status === 409) {
+        setMsg("同じ名前のファイルが既にあります。");
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await loadDirectory(directory);
+      await openDocument(path);
+      setMsg("ナレッジを作成しました。");
+    } catch (error) {
+      console.error("Failed to create knowledge:", error);
+      setMsg("新規作成に失敗しました。");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const save = async () => {
     if (!document || !canEdit) return;
     setLoading(true);
