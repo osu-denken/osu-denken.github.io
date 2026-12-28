@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { readIdToken, redirectToLogin } from "@lib/api";
-import { AdminMember } from "@lib/member";
-import { ManagedAccount } from "@lib/portal/member-management";
+import type { AdminMember } from "@lib/member";
+import type { ManagedAccount } from "@lib/portal/member-management";
 import { useMemberManagement } from "@lib/portal/useMemberManagement";
 import { MemberPanel } from "@components/portal/MemberPanel";
 import { AccountEditor } from "@components/portal/members/AccountEditor";
@@ -87,7 +87,11 @@ const MembersPreviewPage: NextPage = () => {
       const token = await inviteAccount(input);
       setInviteUrl(`${window.location.origin}/register-by-code/?code=${encodeURIComponent(token)}`);
       setMessage("招待リンクを発行しました。対象者本人に共有してください。");
-      await reload();
+      try {
+        await reload();
+      } catch (refreshError) {
+        console.error("Invitation created, but list refresh failed:", refreshError);
+      }
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "招待リンクを発行できませんでした。");
@@ -209,7 +213,8 @@ const MembersPreviewPage: NextPage = () => {
                 }} />
             </section> : null}
 
-            <PendingInvitesTable invites={pendingInvites} busy={busy} onCancel={handleCancelInvite} />
+            {(filter === "all" || filter === "accounts") &&
+              <PendingInvitesTable invites={pendingInvites} busy={busy} onCancel={handleCancelInvite} />}
 
             <div style={{ marginTop: "2rem" }}>
               <AccountsTable
