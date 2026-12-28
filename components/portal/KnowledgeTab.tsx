@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ComponentProps } from "react";
+import { Icon } from "@iconify/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import breaks from "remark-breaks";
@@ -173,6 +174,7 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
       path = segments.join("/");
     }
     if (!path || path.startsWith("../") || path.includes("/../")) return;
+    if (path !== "README.md" && !path.startsWith("wiki/") && !path.startsWith("rule/")) return;
     const parentPath = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "wiki";
     await loadDirectory(parentPath || "wiki");
     await openDocument(path);
@@ -229,7 +231,7 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
             <button key={entry.path}
               className={`${styles.entry} ${document?.path === entry.path ? styles.selected : ""}`}
               onClick={() => entry.type === "dir" ? void loadDirectory(entry.path) : void openDocument(entry.path)}>
-              <span>{entry.type === "dir" ? "📁" : "📄"}</span>
+              <Icon icon={entry.type === "dir" ? "fa6-solid:folder" : "fa6-regular:file-lines"} />
               <span>{entry.name}</span>
             </button>
           ))}
