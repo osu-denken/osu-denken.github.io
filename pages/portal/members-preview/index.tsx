@@ -15,13 +15,17 @@ import { PendingInvitesTable } from "@components/portal/members/PendingInvitesTa
 import { MemberCreateForm } from "@components/portal/members/MemberCreateForm";
 import { MembersTable } from "@components/portal/members/MembersTable";
 
-type Filter = "all" | "members" | "accounts" | "pending" | "disabled";
+type Filter = "all" | "members" | "accounts" | "pending" | "active" | "graduated" | "withdrawn" | "rejected" | "disabled";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "すべて" },
   { id: "members", label: "部員" },
   { id: "accounts", label: "外部アカウント" },
   { id: "pending", label: "承認待ち" },
-  { id: "disabled", label: "停止中" },
+  { id: "active", label: "在籍" },
+  { id: "graduated", label: "卒業" },
+  { id: "withdrawn", label: "退部" },
+  { id: "rejected", label: "却下" },
+  { id: "disabled", label: "停止アカウント" },
 ];
 
 const MembersPreviewPage: NextPage = () => {
@@ -54,6 +58,8 @@ const MembersPreviewPage: NextPage = () => {
   const visibleMembers = useMemo(() => members.filter(member => {
     if (filter === "accounts" || filter === "disabled") return false;
     if (filter === "pending" && member.status !== "pre-active") return false;
+    if ((filter === "active" || filter === "graduated" || filter === "withdrawn" || filter === "rejected") &&
+        member.status !== filter) return false;
     return [member.name, member.studentId, member.furigana ?? "", member.email]
       .join(" ").toLocaleLowerCase().includes(normalizedQuery);
   }), [members, filter, normalizedQuery]);
