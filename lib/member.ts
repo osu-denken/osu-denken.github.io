@@ -26,6 +26,8 @@ export const PERMISSION_ENTRIES: readonly [number, string][] = [
   [Permission.ImageDelete, "画像削除"],
   [Permission.InviteCodeCreate, "招待コード作成"],
   [Permission.LogView, "ログ閲覧"],
+  [1 << 16, "ナレッジ閲覧"],
+  [1 << 17, "ナレッジ編集"],
 ];
 
 // 表示は上位の役職から並べる
