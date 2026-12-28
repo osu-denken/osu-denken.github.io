@@ -1,11 +1,12 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { CreateMemberInput } from "@lib/portal/member-management";
 
 interface Props {
   busy: boolean;
-  onSubmit: (input: CreateMemberInput) => Promise<void>;
+  onSubmit: (input: CreateMemberInput) => Promise<boolean>;
   onCancel: () => void;
 }
 
@@ -17,7 +18,8 @@ export const MemberCreateForm = ({ busy, onSubmit, onCancel }: Props) => {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await onSubmit({ studentId: studentId.trim(), name: name.trim(), furigana: furigana.trim(), joinDate });
+    const saved = await onSubmit({ studentId: studentId.trim(), name: name.trim(), furigana: furigana.trim(), joinDate });
+    if (!saved) return;
     setStudentId("");
     setName("");
     setFurigana("");
