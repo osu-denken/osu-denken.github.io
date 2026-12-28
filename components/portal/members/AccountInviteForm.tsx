@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { ACCOUNT_PERMISSION_OPTIONS, InviteAccountInput, togglePermission } from "@lib/portal/member-management";
@@ -6,7 +7,7 @@ import { ACCOUNT_PERMISSION_OPTIONS, InviteAccountInput, togglePermission } from
 interface Props {
   busy: boolean;
   inviteUrl: string;
-  onSubmit: (input: InviteAccountInput) => Promise<void>;
+  onSubmit: (input: InviteAccountInput) => Promise<boolean>;
   onCopyInvite: () => void;
 }
 
@@ -17,7 +18,8 @@ export const AccountInviteForm = ({ busy, inviteUrl, onSubmit, onCopyInvite }: P
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await onSubmit({ name: name.trim(), email: email.trim(), permBits });
+    const created = await onSubmit({ name: name.trim(), email: email.trim(), permBits });
+    if (!created) return;
     setName("");
     setEmail("");
     setPermBits(0);
