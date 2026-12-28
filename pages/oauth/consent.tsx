@@ -3,6 +3,7 @@ import Head from "next/head";
 import { useCallback, useEffect, useState } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
+import consentStyles from "@styles/OAuthConsent.module.css";
 import { apiFetch, readIdToken, redirectToLogin } from "@lib/api";
 
 interface ConsentDetails {
@@ -84,16 +85,9 @@ const KansukeConsentPage: NextPage = () => {
         <title>Kansukeとの連携 | osu-denken</title>
         <meta name="referrer" content="no-referrer" />
       </Head>
-      <div className={styles.container}>
-        <main className={styles.main} style={{ maxWidth: 640, margin: "0 auto" }}>
-          <section style={{
-            background: "#1d1d1d",
-            border: "1px solid #ffffff24",
-            borderRadius: 14,
-            padding: "1.5rem",
-            color: "#f5f5f5",
-          }}>
-            <h1 style={{ marginTop: 0 }}>Kansukeとの連携</h1>
+      <div className={consentStyles.page}>
+        <main className={consentStyles.panel}>
+            <h1 className={consentStyles.title}>Kansukeとの連携</h1>
             {error && (
               <div role="alert" className={portalStyles.notice} style={{ marginBottom: "1rem" }}>
                 {error}
@@ -102,32 +96,26 @@ const KansukeConsentPage: NextPage = () => {
             {!details && !error && <p>連携情報を確認しています…</p>}
             {details && (
               <>
-                <p>
+                <p className={consentStyles.lead}>
                   <strong>{details.application.name}</strong> がweb-apiを利用しようとしています。
                 </p>
-                <p className={styles.description}>
+                <p className={consentStyles.description}>
                   この操作にはweb-apiへのログインが必要です。表示されているアカウントが、Kansukeで利用している本人のアカウントであることを確認してください。
                 </p>
                 {details.application.description && (
                   <p className={styles.description}>{details.application.description}</p>
                 )}
-                <div style={{
-                  background: "#ffffff0d",
-                  border: "1px solid #ffffff20",
-                  borderRadius: 10,
-                  padding: "1rem",
-                  margin: "1rem 0",
-                }}>
-                  <p style={{ marginTop: 0, marginBottom: ".35rem", color: "#aaa" }}>連携するアカウント</p>
-                  <p style={{ margin: 0, fontWeight: 700 }}>{details.user.email}</p>
+                <div className={consentStyles.account}>
+                  <p className={consentStyles.accountLabel}>連携するアカウント</p>
+                  <p className={consentStyles.accountEmail}>{details.user.email}</p>
                   {details.user.studentId && (
-                    <p style={{ margin: ".35rem 0 0", color: "#bbb" }}>
+                    <p className={consentStyles.accountMeta}>
                       学籍番号: {details.user.studentId}
                     </p>
                   )}
                 </div>
-                <h2 style={{ fontSize: "1.1rem" }}>許可する内容</h2>
-                <ul>
+                <h2 className={consentStyles.sectionTitle}>許可する内容</h2>
+                <ul className={consentStyles.scopeList}>
                   <li>web-apiの情報をあなたのアカウントとして参照する</li>
                   <li>あなたがweb-apiで許可されている操作を実行する</li>
                 </ul>
@@ -137,19 +125,12 @@ const KansukeConsentPage: NextPage = () => {
                 <p className={styles.description}>
                   連携はKansukeの設定画面、またはこのサイトの「ポータル → 連携」からいつでも解除できます。
                 </p>
-                <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap", marginTop: "1.5rem" }}>
+                <div className={consentStyles.actions}>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void decide(false)}
-                    style={{
-                      padding: ".7rem 1.1rem",
-                      borderRadius: 8,
-                      border: "1px solid #777",
-                      background: "transparent",
-                      color: "#eee",
-                      cursor: busy ? "wait" : "pointer",
-                    }}
+                    className={`${consentStyles.button} ${consentStyles.deny}`}
                   >
                     許可しない
                   </button>
@@ -157,22 +138,13 @@ const KansukeConsentPage: NextPage = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => void decide(true)}
-                    style={{
-                      padding: ".7rem 1.1rem",
-                      borderRadius: 8,
-                      border: 0,
-                      background: "#268a55",
-                      color: "#fff",
-                      fontWeight: 700,
-                      cursor: busy ? "wait" : "pointer",
-                    }}
+                    className={`${consentStyles.button} ${consentStyles.approve}`}
                   >
                     {busy ? "処理中…" : "連携を許可"}
                   </button>
                 </div>
               </>
             )}
-          </section>
         </main>
       </div>
     </>
