@@ -87,10 +87,10 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
       permission: Permission.DiscordInviteView,
     },
     {
-      label: "カンスケを開く",
-      description: "ネットワークを自動判定してカンスケに接続します。",
+      label: "Club-AIを開く",
+      description: "ネットワークを自動判定してClub-AIに接続します。",
       icon: "fa6-solid:robot",
-      href: "/portal/kansuke/",
+      href: "/portal/club-ai/",
     },
   ];
 
