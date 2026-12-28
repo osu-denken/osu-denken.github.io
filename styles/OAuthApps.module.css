@@ -23,7 +23,7 @@
 .secondaryButton:hover:not(:disabled) { background: #ffffff18; border-color: #ffffff60; }
 .dangerButton { color: #ffc5c5; background: #a52b2b20; border: 1px solid #a85a5a80; }
 .dangerButton:hover:not(:disabled) { background: #a52b2b40; border-color: #d47777; }
-button:disabled { opacity: .5; cursor: not-allowed; }
+.primaryButton:disabled, .secondaryButton:disabled, .dangerButton:disabled { opacity: .5; cursor: not-allowed; }
 
 .formCard { display: flex; flex-direction: column; gap: 1rem; margin: 0 0 1.5rem; padding: 1.25rem; background: #ffffff08; border: 1px solid #ffffff24; border-radius: 10px; }
 .formCard h3 { margin: 0; font-size: 1.05rem; }
