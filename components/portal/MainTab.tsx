@@ -79,6 +79,13 @@ export const MainTab = ({ userName, permissions, discordInviteUrl }: MainTabProp
   // メンバー全般向け
   const memberActions: Action[] = [
     {
+      label: "ナレッジベース",
+      description: "部の資料・手順・引継ぎ情報を閲覧します。",
+      icon: "fa6-solid:book-open",
+      href: "/portal/knowledge/",
+      permission: 1 << 16,
+    },
+    {
       label: "Discordに参加",
       description: "部内のDiscordサーバーへ参加します。",
       icon: "fa6-brands:discord",
