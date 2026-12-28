@@ -39,6 +39,7 @@ const MembersPreviewPage: NextPage = () => {
   const [selectedAccount, setSelectedAccount] = useState<ManagedAccount | null>(null);
   const [showNewMember, setShowNewMember] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [showInviteForm, setShowInviteForm] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -54,10 +55,12 @@ const MembersPreviewPage: NextPage = () => {
       .finally(() => setLoading(false));
   }, [reload, setLoading]);
 
+  const visibleFilters = canManage ? FILTERS : [{ id: "all" as Filter, label: "名簿" }];
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const visibleMembers = useMemo(() => members.filter(member => {
     if (filter === "accounts" || filter === "disabled") return false;
     if (filter === "pending" && member.status !== "pre-active") return false;
+    if (filter === "members" && (member.status === "pre-active" || member.status === "rejected")) return false;
     if ((filter === "active" || filter === "graduated" || filter === "withdrawn" || filter === "rejected") &&
         member.status !== filter) return false;
     return [member.name, member.studentId, member.furigana ?? "", member.email]
@@ -92,6 +95,7 @@ const MembersPreviewPage: NextPage = () => {
     try {
       const token = await inviteAccount(input);
       setInviteUrl(`${window.location.origin}/register-by-code/?code=${encodeURIComponent(token)}`);
+      setShowInviteForm(true);
       setMessage("招待リンクを発行しました。対象者本人に共有してください。");
       try {
         await reload();
@@ -143,7 +147,7 @@ const MembersPreviewPage: NextPage = () => {
       <main className={styles.main}>
         <div className={portalStyles.pageHeader}>
           <div>
-            <h1>メンバー管理（試作）</h1>
+            <h1>{canManage ? "メンバー管理（試作）" : "構成員名簿"}</h1>
             <p className={styles.description}>部員名簿と外部アカウントをまとめて管理します。</p>
           </div>
           <Link className={portalStyles.portal} href="/portal/?tab=main">戻る</Link>
@@ -168,7 +172,7 @@ const MembersPreviewPage: NextPage = () => {
           </div>
 
           <div className={portalStyles.subTabBar}>
-            {FILTERS.map(item => (
+            {visibleFilters.map(item => (
               <button key={item.id} type="button"
                 className={`${portalStyles.subTabButton} ${filter === item.id ? portalStyles.subActive : ""}`}
                 onClick={() => {
@@ -207,7 +211,12 @@ const MembersPreviewPage: NextPage = () => {
             onSelect={setSelectedMember} />}
 
           {showAccounts && <>
-            {filter === "all" || filter === "accounts" ? <section style={{ marginTop: "2rem" }}>
+            {(filter === "all" || filter === "accounts") && <div className={portalStyles.editorActions} style={{ marginTop: "1.5rem" }}>
+              <button type="button" className={portalStyles.portal} onClick={() => setShowInviteForm(value => !value)}>
+                {showInviteForm ? "招待フォームを閉じる" : "＋ 外部アカウントを招待"}
+              </button>
+            </div>}
+            {showInviteForm && (filter === "all" || filter === "accounts") ? <section style={{ marginTop: "1rem" }}>
               <AccountInviteForm
                 busy={busy}
                 inviteUrl={inviteUrl}
