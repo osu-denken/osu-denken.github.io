@@ -9,24 +9,20 @@ import { AccountTab } from "@components/portal/AccountTab";
 import { IntegrationsTab } from "@components/portal/IntegrationsTab";
 import { ContentTab } from "@components/portal/ContentTab";
 import { LogTab } from "@components/portal/LogTab";
-import { KnowledgeTab } from "@components/portal/KnowledgeTab";
 
-type TabName = "main" | "account" | "integrations" | "content" | "knowledge" | "logs";
-const KNOWLEDGE_VIEW = 1 << 16;
+type TabName = "main" | "account" | "integrations" | "content" | "logs";
 
 const TABS: { id: TabName; label: string }[] = [
   { id: "main", label: "ポータル" },
   { id: "account", label: "アカウント" },
   { id: "integrations", label: "連携" },
   { id: "content", label: "コンテンツ" },
-  { id: "knowledge", label: "ナレッジ" },
   { id: "logs", label: "ログ" },
 ];
 
 /** タブを開くのに要る権限。ここに無いタブは誰でも開ける */
 const TAB_PERMISSIONS: Partial<Record<TabName, number>> = {
   logs: Permission.LogView,
-  knowledge: KNOWLEDGE_VIEW,
 };
 
 const PortalPage : NextPage = () => {
@@ -86,7 +82,7 @@ const PortalPage : NextPage = () => {
     if (msg) setMsg(msg);
 
     const tab = params.get("tab") as TabName | null;
-    if (tab) setActiveTab(tab);
+    if (tab && ["main", "account", "integrations", "content", "logs"].includes(tab)) setActiveTab(tab);
 
     setActiveTabInitialized(true);
   }, []);
@@ -123,7 +119,6 @@ const PortalPage : NextPage = () => {
             <IntegrationsTab setMsg={setMsg} hasGitHubToken={Boolean(portalData?.hasGitHubToken)} canManageOAuthApps={hasPermission(permissions, Permission.MemberManage)} />
           )}
           {activeTab === "content" && <ContentTab permissions={permissions} setMsg={setMsg} />}
-          {activeTab === "knowledge" && canOpen("knowledge") && <KnowledgeTab permissions={permissions} setMsg={setMsg} />}
           {activeTab === "logs" && canOpen("logs") && <LogTab setMsg={setMsg} />}
         </div>
       </main>
