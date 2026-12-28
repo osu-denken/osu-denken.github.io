@@ -4,7 +4,7 @@ import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
 import { apiJson, readIdToken, redirectToLogin } from "@lib/api";
 import {
-  AdminMember, hasPermission, MemberStatus, Permission, PublicMember,
+  AdminMember, hasPermission, Permission, PublicMember,
   PERMISSION_ENTRIES, dateLabel, roleLabel, statusLabel
 } from "@lib/member";
 import { MemberPanel } from "@components/portal/MemberPanel";
