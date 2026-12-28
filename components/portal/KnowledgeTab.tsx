@@ -26,12 +26,14 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Entry[] | null>(null);
   const canEdit = hasPermission(permissions, KNOWLEDGE_EDIT);
 
   const loadDirectory = useCallback(async (path: string) => {
     setLoading(true);
     setDocument(null);
     setEditing(false);
+    setSearchResults(null);
     try {
       const response = await apiFetch(`/v1/knowledge/list?path=${encodeURIComponent(path)}`, { method: "GET" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -65,9 +67,29 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
 
   useEffect(() => { void loadDirectory("wiki"); }, [loadDirectory]);
 
-  const visibleEntries = useMemo(() => entries.filter(entry =>
+  const visibleEntries = useMemo(() => searchResults ?? entries.filter(entry =>
     entry.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
-  ), [entries, query]);
+  ), [entries, query, searchResults]);
+
+  const runSearch = async () => {
+    if (query.trim().length < 2) {
+      setMsg("全文検索は2文字以上で入力してください。");
+      return;
+    }
+    setLoading(true);
+    setDocument(null);
+    try {
+      const response = await apiFetch(`/v1/knowledge/search?q=${encodeURIComponent(query.trim())}`, { method: "GET" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      setSearchResults((data.results ?? []).map((item: any) => ({ ...item, type: "file", size: 0 })));
+    } catch (error) {
+      console.error("Failed to search knowledge:", error);
+      setMsg("ナレッジの全文検索に失敗しました。");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const createDocument = async () => {
     if (!canEdit) return;
@@ -144,7 +166,11 @@ export const KnowledgeTab = ({ permissions, setMsg }: Props) => {
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
             <strong>ドキュメント</strong>
-            <input value={query} onChange={event => setQuery(event.target.value)} placeholder="このフォルダを検索" />
+            <input value={query} onChange={event => { setQuery(event.target.value); setSearchResults(null); }} placeholder="ファイル名・全文検索" />
+            <div className={styles.actions}>
+              <button className={portalStyles.portal} onClick={() => void runSearch()}>全文検索</button>
+              {searchResults && <button className={portalStyles.portal} onClick={() => { setSearchResults(null); setQuery(""); }}>解除</button>}
+            </div>
           </div>
           {directory !== "wiki" && (
             <button className={styles.entry} onClick={() => void loadDirectory(parent)}>← 上の階層へ</button>
