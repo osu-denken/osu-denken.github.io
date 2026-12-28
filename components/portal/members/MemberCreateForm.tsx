@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import styles from "@styles/Page.module.css";
 import portalStyles from "@styles/Portal.module.css";
-import { CreateMemberInput } from "@lib/portal/member-management";
+import type { CreateMemberInput } from "@lib/portal/member-management";
 
 interface Props {
   busy: boolean;
