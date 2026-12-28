@@ -38,7 +38,9 @@ export const MemberCreateForm = ({ busy, onSubmit, onCancel }: Props) => {
           <div className={portalStyles.field}>
             <label htmlFor="new-member-student-id">学籍番号</label>
             <input id="new-member-student-id" className={portalStyles.portal} value={studentId}
-              onChange={event => setStudentId(event.target.value)} placeholder="s99x999" required />
+              onChange={event => setStudentId(event.target.value)} placeholder="s99x999"
+              pattern="s?\\d{2}[a-zA-Z]\\d{3}" maxLength={7} autoComplete="off" spellCheck={false}
+              title="例：s25h033 または 25h033" required />
           </div>
           <div className={portalStyles.field}>
             <label htmlFor="new-member-name">氏名</label>
