@@ -26,6 +26,11 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
   const [serverOnly, setServerOnly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [issuedSecret, setIssuedSecret] = useState<{ clientId: string; clientSecret: string } | null>(null);
+  const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editRedirectUris, setEditRedirectUris] = useState("");
+  const [updating, setUpdating] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,6 +79,44 @@ export const OAuthAppsManager = ({ setMsg }: OAuthAppsManagerProps) => {
       setMsg("OAuthアプリの登録に失敗しました。入力内容と権限を確認してください。");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const beginEdit = (app: OAuthApp) => {
+    setEditingClientId(app.clientId);
+    setEditName(app.name);
+    setEditDescription(app.description);
+    setEditRedirectUris(app.redirectUris.join("\\n"));
+  };
+
+  const update = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!editingClientId) return;
+    const uris = editRedirectUris.split("\\n").map(uri => uri.trim()).filter(Boolean);
+    if (!editName.trim() || uris.length === 0) {
+      setMsg("アプリ名とリダイレクトURIを入力してください。");
+      return;
+    }
+    setUpdating(true);
+    try {
+      const data = await apiJson<{ success?: boolean }>("/v1/oauth/apps/update", {
+        method: "POST",
+        body: JSON.stringify({
+          clientId: editingClientId,
+          name: editName.trim(),
+          description: editDescription.trim(),
+          redirectUris: uris,
+        }),
+      });
+      if (!data.success) throw new Error("update failed");
+      setEditingClientId(null);
+      await load();
+      setMsg("OAuthアプリを更新しました。");
+    } catch (error) {
+      console.error("Failed to update OAuth app:", error);
+      setMsg("OAuthアプリの更新に失敗しました。URIがHTTPSであることと、重複がないことを確認してください。");
+    } finally {
+      setUpdating(false);
     }
   };
 
