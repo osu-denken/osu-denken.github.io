@@ -80,10 +80,12 @@ const MembersPreviewPage: NextPage = () => {
     studentId: string; name: string; furigana: string; joinDate: string;
   }): Promise<boolean> => {
     try {
-      await createMember(input);
+      const result = await createMember(input);
       setShowNewMember(false);
       setSelectedMember(null);
-      setMessage("部員を追加しました。");
+      setMessage(result.refreshed
+        ? "部員を追加しました。"
+        : "部員を追加しました。一覧を更新できなかったため、ページを再読み込みしてください。");
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "部員を追加できませんでした。");
@@ -93,15 +95,12 @@ const MembersPreviewPage: NextPage = () => {
 
   const handleInvite = async (input: { name: string; email: string; permBits: number }): Promise<boolean> => {
     try {
-      const token = await inviteAccount(input);
-      setInviteUrl(`${window.location.origin}/register-by-code/?code=${encodeURIComponent(token)}`);
+      const result = await inviteAccount(input);
+      setInviteUrl(`${window.location.origin}/register-by-code/?code=${encodeURIComponent(result.token)}`);
       setShowInviteForm(true);
-      setMessage("招待リンクを発行しました。対象者本人に共有してください。");
-      try {
-        await reload();
-      } catch (refreshError) {
-        console.error("Invitation created, but list refresh failed:", refreshError);
-      }
+      setMessage(result.refreshed
+        ? "招待リンクを発行しました。対象者本人に共有してください。"
+        : "招待リンクを発行しました。一覧を更新できなかったため、ページを再読み込みしてください。");
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "招待リンクを発行できませんでした。");
@@ -111,9 +110,11 @@ const MembersPreviewPage: NextPage = () => {
 
   const handleAccountSave = async (input: { id: number; name: string; permBits: number }) => {
     try {
-      await updateAccount(input);
+      const result = await updateAccount(input);
       setSelectedAccount(null);
-      setMessage("外部アカウントを更新しました。");
+      setMessage(result.refreshed
+        ? "外部アカウントを更新しました。"
+        : "外部アカウントを更新しました。一覧を更新できなかったため、ページを再読み込みしてください。");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "外部アカウントを更新できませんでした。");
     }
@@ -122,9 +123,11 @@ const MembersPreviewPage: NextPage = () => {
   const handleCancelInvite = async (invite: { id: number; name: string; email: string }) => {
     if (!window.confirm(`${invite.name}（${invite.email}）への招待を取り消しますか？`)) return;
     try {
-      await cancelInvite(invite.id);
+      const result = await cancelInvite(invite.id);
       setInviteUrl("");
-      setMessage("招待を取り消しました。");
+      setMessage(result.refreshed
+        ? "招待を取り消しました。"
+        : "招待を取り消しました。一覧を更新できなかったため、ページを再読み込みしてください。");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "招待を取り消せませんでした。");
     }
@@ -135,8 +138,10 @@ const MembersPreviewPage: NextPage = () => {
     const action = nextStatus === "disabled" ? "停止" : "再有効化";
     if (!window.confirm(`${account.name}（${account.email}）を${action}しますか？`)) return;
     try {
-      await setAccountStatus(account, nextStatus);
-      setMessage(`外部アカウントを${action}しました。`);
+      const result = await setAccountStatus(account, nextStatus);
+      setMessage(result.refreshed
+        ? `外部アカウントを${action}しました。`
+        : `外部アカウントを${action}しました。一覧を更新できなかったため、ページを再読み込みしてください。`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "アカウントの状態を変更できませんでした。");
     }
