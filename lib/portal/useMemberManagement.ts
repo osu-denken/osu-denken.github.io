@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import { apiJson } from "@lib/api";
-import { AdminMember, hasPermission, Permission, PublicMember } from "@lib/member";
-import {
+import { hasPermission, Permission } from "@lib/member";
+import type { AdminMember, PublicMember } from "@lib/member";
+import type {
   CreateMemberInput, InviteAccountInput, ManagedAccount, PendingInvite
 } from "@lib/portal/member-management";
 
@@ -96,7 +97,7 @@ export const useMemberManagement = () => {
   }), [reload, run]);
 
   return {
-    members, accounts, permissions, canManage, loading, busy, setLoading,
-    reload, createMember, inviteAccount, updateAccount, setAccountStatus,
+    members, accounts, pendingInvites, permissions, canManage, loading, busy, setLoading,
+    reload, createMember, inviteAccount, updateAccount, setAccountStatus, cancelInvite,
   };
 };
