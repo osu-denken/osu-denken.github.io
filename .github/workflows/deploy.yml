@@ -8,6 +8,11 @@ on:
   # 管理画面から fake terminal を編集したとき、web-api がこれを叩いて再ビルドさせる
   workflow_dispatch:
 
+# docs/ の生成・push は同時に走ると競合するため、常に1つずつ実行する。
+concurrency:
+  group: static-export-docs
+  cancel-in-progress: false
+
 jobs:
   build-and-export:
     runs-on: ubuntu-latest
